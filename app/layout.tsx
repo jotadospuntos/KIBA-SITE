@@ -4,6 +4,7 @@ import { SITE_URL } from '@/lib/site';
 
 /* Meta Pixel ID, as used by every legacy page before the migration. */
 const META_PIXEL_ID = '1653996785650157';
+const GA_MEASUREMENT_ID = 'G-72SMK0X7DN';
 
 export const metadata: Metadata = {
   /* Resolves every relative canonical / og:url / og:image path. See lib/site.ts. */
@@ -63,6 +64,18 @@ fbq('track', 'PageView');}`
         <noscript
           dangerouslySetInnerHTML={{
             __html: `<img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1" />`
+          }}
+        />
+        {/* Google Analytics 4. Standard gtag.js tag, inline for the same reasons
+            as the Pixel above (incl. the /admin skip, and page_view relying on
+            full document loads). The supplied snippet loaded gtm.js and had no
+            config call, which would never send a hit for a G- ID. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if(!location.pathname.startsWith('/admin')){var s=document.createElement('script');s.async=true;
+s.src='https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}';document.head.appendChild(s);
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('js',new Date());gtag('config','${GA_MEASUREMENT_ID}');}`
           }}
         />
       </head>

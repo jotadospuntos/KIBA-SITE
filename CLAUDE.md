@@ -1049,6 +1049,11 @@ a full document load; **if anything moves to client-side routing, this needs a r
 listener** or those views stop counting. Verified: `window.fbq` is a function and exactly one
 `facebook.com/tr` request fires per page.
 
+**Google Analytics 4** (`G-72SMK0X7DN`) sits right after it in `app/layout.tsx`, built the same way
+(plain inline script, skips `/admin`, one page_view per full load). It is the standard
+`gtag/js` + `gtag('config', …)` tag; the snippet originally supplied loaded `gtm.js` with no
+config call, which sends nothing for a `G-` ID.
+
 ---
 
 ## Motion — required on every page (checklist)
