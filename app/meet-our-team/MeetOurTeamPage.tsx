@@ -39,12 +39,11 @@ import { TEAM } from './team-data';
    heading. */
 const SplitText = dynamic(() => import('@/components/SplitText/SplitText'), { ssr: true });
 
-/* The one hero photo cut for this panel (2600x2000) - see the note in
-   app/HomePage.tsx. The other photos in public/img/hero/ are 800px wide, cut
-   for small tiles, and visibly soft when stretched to a ~640x700 panel. Shared
-   with the homepage hero until there's a real photo of the team to put here. */
-const HERO_IMAGE = '/img/hero/owner-cafe-laptop.webp';
-const HERO_IMAGE_ALT = 'A KIBA advisor meeting with a business owner';
+/* Supplied by the business: 1254x1568 portrait, cropped to 1254x965 with
+   both faces near the top-centre so every panel shape (portrait at 1280px,
+   landscape on wide screens, top-anchored 16/10 on phones) keeps them in. */
+const HERO_IMAGE = '/img/hero/michael-barbara-sylkatis.webp';
+const HERO_IMAGE_ALT = 'Michael and Barbara Sylkatis of KIBA';
 
 export default function MeetOurTeamPage() {
   /* Passed to SplitText so the headline reveal honors ?motion=1 like every

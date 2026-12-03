@@ -181,11 +181,10 @@ example of how a new route should be assembled.
   split-text headline, the cursor-parallax blobs and the angled clip-path image panel. Don't change
   `.hero`'s padding to resize it — `.hero-inner > .hero-visual`'s `-76px/-96px` margins are tuned to
   that exact padding, and the height is now pinned site-wide anyway (see "One hero height").
-- **The hero photo is `owner-cafe-laptop.webp`.** It was shared with the homepage and with
-  `/capital-solutions` until each got its own supplied photo (`industrial-operator.webp` and
-  `advisor-client-review.webp`), so this page is now the only user of it. It's cut for this panel
-  (2600x2000), unlike the 800px-wide stock in `public/img/hero/`, which is visibly soft when
-  stretched to it. Swap in a real photo of the team when there is one.
+- **The hero photo is `michael-barbara-sylkatis.webp`**, a real photo supplied by the business,
+  cropped to 1254x965 with both faces in the upper-middle (the source is only 1254px wide, so it's
+  softer than the 2600x2000 cuts on wide screens; a higher-res original is the fix). It replaced
+  `owner-cafe-laptop.webp`, which is now unused but kept as the reference 2600x2000 cut.
 
 > **Cutting a new hero photo — two constraints, not one.** 2600x2000 is the size. The second one is
 > placement: the panel goes portrait at narrow desktop widths, so `background-size:cover` shows
