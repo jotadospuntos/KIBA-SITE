@@ -4,12 +4,14 @@ import { secret } from '@/lib/debt-schedule/env';
 import { deleteExpired } from '@/lib/debt-schedule/storage';
 import { FUNDING_PREFIX } from '@/lib/sync-failures';
 import { PREFIX as TAX_PREFIX } from '@/lib/tax-returns/constants';
+import { PREFIX as LEAD_PREFIX } from '@/lib/lead-magnets/ghl';
 
 /*
  * GET /api/debt-schedule/cleanup — the retention job. Run daily by the Vercel
  * cron in vercel.json, which sends `Authorization: Bearer $CRON_SECRET`.
  * Deletes every debt-schedule blob, every uploaded tax return (and its
- * folder), and every funding-application failed-sync marker, older than
+ * folder), every funding-application failed-sync marker and every failed
+ * lead-magnet lead, older than
  * RETENTION_DAYS (45).
  *
  * Vercel only runs crons on PRODUCTION deployments, so on a preview this
@@ -31,7 +33,8 @@ export async function GET(req: NextRequest) {
   if (req.headers.get('authorization') !== expected) return new Response('Unauthorized', { status: 401 });
 
   try {
-    const removed = (await deleteExpired()) + (await deleteExpired(FUNDING_PREFIX)) + (await deleteExpired(TAX_PREFIX));
+    const removed = (await deleteExpired()) + (await deleteExpired(FUNDING_PREFIX)) + (await deleteExpired(TAX_PREFIX)) +
+      (await deleteExpired(LEAD_PREFIX));
     console.log(`[debt-schedule] cleanup removed ${removed} blob(s) older than ${RETENTION_DAYS} days`);
     return Response.json({ removed });
   } catch (e) {

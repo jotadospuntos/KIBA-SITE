@@ -11,6 +11,7 @@ import { readSubmission } from '@/lib/debt-schedule/storage';
 import { SITE_URL } from '@/lib/site';
 import { syncToGhl as syncTaxReturnsToGhl } from '@/lib/tax-returns/ghl';
 import { readSubmission as readTaxSubmission, staffLinks } from '@/lib/tax-returns/storage';
+import { readFailedLead, syncLead } from '@/lib/lead-magnets/ghl';
 import { FAILURE_KINDS, clearSyncFailure, isSubmissionId } from '@/lib/sync-failures';
 import type { FailureKind } from '@/lib/sync-failures';
 
@@ -30,6 +31,7 @@ export async function retrySync(formData: FormData) {
   const id = String(formData.get('id') ?? '');
   if (!isSubmissionId(id)) done('error', 'That submission id isn’t valid.');
   if (formData.get('kind') === 'tax-returns') return retryTaxReturns(me.email, id);
+  if (formData.get('kind') === 'lead-magnet') return retryLead(me.email, id);
 
   const sub = await readSubmission(id);
   if (!sub) done('error', 'The saved submission is gone (deleted after 45 days?). Mark it resolved instead.');
@@ -59,6 +61,19 @@ async function retryTaxReturns(actorEmail: string, id: string) {
   await clearSyncFailure('tax-returns', id);
   await audit({ actorEmail, action: 'sync.retry', targetType: 'tax-returns', targetId: id });
   done('ok', `${sub.contact.contactName} is in GoHighLevel now.`);
+}
+
+async function retryLead(actorEmail: string, id: string) {
+  const sub = await readFailedLead(id);
+  if (!sub) done('error', 'The saved submission is gone (deleted after 45 days?). Mark it resolved instead.');
+  const failure = await syncLead(sub);
+  if (failure) {
+    const why = failure.error instanceof Error ? failure.error.message : 'unknown error';
+    done('error', `GoHighLevel failed again at the ${failure.stage} step (${why}). Try later, or add the contact by hand.`);
+  }
+  await clearSyncFailure('lead-magnet', id);
+  await audit({ actorEmail, action: 'sync.retry', targetType: 'lead-magnet', targetId: id });
+  done('ok', `${sub.lead.firstName} is in GoHighLevel now.`);
 }
 
 /* For funding applications, or anything fixed by hand in GHL. */
