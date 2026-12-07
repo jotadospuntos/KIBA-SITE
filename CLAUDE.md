@@ -685,9 +685,14 @@ promoted on the homepage by `components/DscrPromo`.
   options: check your statements, build the debt schedule first (`/debt-schedule`, new tab), have an
   advisor help (`/book-rr`). Inputs autosave to localStorage (`kiba-dscr-calculator`) so the
   debt-schedule detour loses nothing.
-- **Nothing is sent anywhere yet**, and the hero says so. When the opt-in/GHL step is added, change
-  that line. Not built yet: the opt-in, the debt schedule handing its payment totals back, and the
-  `/embed` route.
+- **Borrowing Power Report (lead magnet 02, `dscr-borrowing-power`).** A section below the hero,
+  shown once slide 2 has a valid result: `ResultsGate` gates an estimate of new term debt the cash
+  flow may support (`lib/lead-magnets/borrowing-power.ts`, tested by
+  `npx tsx scripts/test-borrowing-power.ts`). **The 1.25x target and the DSCR bands appear ONLY in
+  that gated report and its PDF** (decided by the human); the free result above is unchanged and
+  still states only the arithmetic. Rate, term and target come from `leadMagnetConfig` (CONFIRM).
+  Nothing is sent until the visitor unlocks; the hero bullet says so. Not built yet: the debt
+  schedule handing its payment totals back, and the `/embed` route.
 - **`components/dscr/DscrCalculator.tsx` is built to be embedded**: self-contained Tailwind card,
   no dependency on `home.css` (but `!`-overrides on its buttons/headings so it survives it).
 - The tool sits in the hero's right column, like `/book-rr`'s calendar, so on step 2 the hero runs
@@ -709,7 +714,10 @@ Shared pieces for ~10 calculators, assessments and guides. **Read
   Failures land on `/admin/failed-syncs`.
 
 **No email yet (decided):** the report unlocks on the page and downloads as a PDF built in the
-browser. `/lead-magnets/demo` is a noindex test page; delete it when the first magnet ships.
+browser. `/lead-magnets/demo` is a noindex test page; delete it when the first magnet built on
+`MagnetLanding` + `ToolShell` ships (02 doesn't use them, so the demo is still their only example).
+
+**Shipped: `dscr-borrowing-power` (02)** on `/dscr-calculator` — see that section.
 
 ## `/admin` + the database (steps 1–2 of 4 built)
 

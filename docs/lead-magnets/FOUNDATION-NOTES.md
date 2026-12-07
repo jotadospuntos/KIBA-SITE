@@ -2,7 +2,11 @@
 
 Read this instead of re-discovering. Built on branch `lead-magnets`. The demo that uses every piece end
 to end is **`/lead-magnets/demo`** (`app/lead-magnets/demo/DemoPage.tsx`, noindex, unlinked). Copy its
-shape for a new magnet, and delete it once the first real magnet ships.
+shape for a new magnet, and delete it once the first magnet built on MagnetLanding + ToolShell ships.
+
+**Shipped so far:** 02 `dscr-borrowing-power`, built INTO the existing `/dscr-calculator` page (no
+MagnetLanding/ToolShell: the page fires `lm_view`/`lm_start`/`lm_complete` itself). Tiers:
+`strong | in-range | below | under-1 | no-debt`; flag `over-leveraged`.
 
 ## Stack (short)
 

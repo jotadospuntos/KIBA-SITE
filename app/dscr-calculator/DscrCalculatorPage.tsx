@@ -9,15 +9,26 @@
  *
  * The calculator itself is components/dscr/DscrCalculator, which is built to
  * be dropped into any page (and later the embed route).
+ *
+ * LEAD MAGNET `dscr-borrowing-power` (handoff 02): the DSCR stays free and
+ * unchanged; the borrowing-power estimate sits below the hero behind
+ * ResultsGate. The 1.25x target and the DSCR bands appear only there (decided).
  */
 
+import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { ArrowDown } from 'lucide-react';
 import '../home.css';
 import SiteNav from '@/components/SiteNav/SiteNav';
 import SiteFooter from '@/components/SiteFooter/SiteFooter';
 import Reveal from '@/components/Reveal/Reveal';
 import GradientBlob from '@/components/GradientBlob/GradientBlob';
-import DscrCalculator from '@/components/dscr/DscrCalculator';
+import DscrCalculator, { type DscrResult } from '@/components/dscr/DscrCalculator';
+import ResultsGate from '@/components/lead-magnets/ResultsGate';
+import { card, eyebrow } from '@/components/lead-magnets/ui';
+import { ASSUMPTIONS, BANDS, NO_EARNINGS, OVER_LEVERAGED, borrowingPower } from '@/lib/lead-magnets/borrowing-power';
+import type { Report } from '@/lib/lead-magnets/lead';
+import { captureAttribution, track } from '@/lib/lead-magnets/track';
 import { TestimonialsSection } from '@/components/ui/testimonial-v2';
 import { useMotionPreference } from '@/lib/useMotionPreference';
 
@@ -46,8 +57,72 @@ const EXPLAINERS = [
   }
 ];
 
+const MAGNET_ID = 'dscr-borrowing-power';
+
+const usd = (n: number) => (n < 0 ? '-$' : '$') + Math.round(Math.abs(n)).toLocaleString('en-US');
+
+/* One source for the on-page report and the PDF, so they can't disagree. */
+function buildReport({ ebitda, annualDebtService }: DscrResult): { bp: ReturnType<typeof borrowingPower>; report: Report } {
+  const bp = borrowingPower(ebitda, annualDebtService);
+  const headline = bp.amount
+    ? `Your cash flow may support roughly ${usd(bp.amount)} in new term debt.`
+    : 'No room for new payments right now';
+  return {
+    bp,
+    report: {
+      magnetName: 'Borrowing Power Report',
+      headline,
+      summary: bp.amount
+        ? `A likely range is ${usd(bp.range!.low)} to ${usd(bp.range!.high)}. ${ASSUMPTIONS}`
+        : bp.overLeveraged ? OVER_LEVERAGED : NO_EARNINGS,
+      sections: [
+        {
+          heading: 'How we estimated it',
+          items: [
+            `EBITDA: ${usd(ebitda)}`,
+            `Current annual debt payments: ${usd(annualDebtService)}`,
+            `Your DSCR: ${bp.dscr === null ? 'no existing debt service' : `${bp.dscr.toFixed(2)}x. ${BANDS[bp.tier]}`}`,
+            `Most your cash flow could carry each year at the coverage target: ${usd(bp.maxAnnualDS)}`,
+            `Room left for new payments: ${bp.availableAnnual > 0 ? `${usd(bp.monthlyCapacity)} a month` : 'none'}`,
+            ASSUMPTIONS
+          ]
+        },
+        {
+          heading: 'What would raise it',
+          items: [
+            'Higher reported income. Lenders work from the tax return, so income that isn’t reported can’t be counted.',
+            'Paying off small debts with large payments. A small balance on a short term can take up a lot of your coverage.',
+            'Longer terms on existing debt. Stretching a payment out lowers it and frees up room.'
+          ]
+        }
+      ]
+    }
+  };
+}
+
 export default function DscrCalculatorPage() {
   const { forceMotion } = useMotionPreference();
+  /* The last valid result. Kept when the visitor steps back, so an unlocked
+     report doesn't vanish (and ask for their details again). */
+  const [result, setResult] = useState<DscrResult | null>(null);
+  const started = useRef(false);
+  const completed = useRef(false);
+
+  useEffect(() => {
+    captureAttribution();
+    track('lm_view', { magnet_id: MAGNET_ID });
+  }, []);
+
+  function onResult(r: DscrResult | null) {
+    if (!r) return;
+    setResult(r);
+    if (!completed.current) {
+      completed.current = true;
+      track('lm_complete', { magnet_id: MAGNET_ID });
+    }
+  }
+
+  const built = result && buildReport(result);
 
   return (
     <>
@@ -71,7 +146,7 @@ export default function DscrCalculatorPage() {
               ease="power3.out"
               forceMotion={forceMotion}
             >
-              Know your DSCR<br />before a lender does.
+              Know your DSCR before a lender does&nbsp;&mdash;<br />and how much you can borrow.
             </SplitText>
             <Reveal as="p" className="hero-sub reveal" style={{ transitionDelay: '0.10s' }}>
               Debt service coverage is one of the first numbers a lender looks at. Work out yours in two
@@ -79,16 +154,92 @@ export default function DscrCalculatorPage() {
             </Reveal>
             <Reveal as="ul" className="klist on-dark reveal" style={{ maxWidth: '470px', margin: 0, transitionDelay: '0.18s' }}>
               <li><Check />Takes about two minutes, with your tax return in front of you.</li>
-              <li><Check />The math runs in your browser. Nothing is sent to us.</li>
+              <li><Check />See your estimated borrowing power.</li>
+              <li><Check />The math runs in your browser. Nothing is sent to us unless you unlock the report.</li>
               <li><Check />Stuck on a number? &ldquo;Need help?&rdquo; on step two shows your options.</li>
             </Reveal>
           </div>
 
-          <Reveal className="reveal" style={{ transitionDelay: '0.14s', position: 'relative', zIndex: 1 }}>
-            <DscrCalculator forceMotion={forceMotion} />
+          <Reveal
+            className="reveal"
+            style={{ transitionDelay: '0.14s', position: 'relative', zIndex: 1 }}
+            onFocusCapture={() => {
+              if (started.current) return;
+              started.current = true;
+              track('lm_start', { magnet_id: MAGNET_ID });
+            }}
+          >
+            <DscrCalculator
+              forceMotion={forceMotion}
+              onResult={onResult}
+              resultAction={
+                <a href="#borrowing-power" className="mt-4 inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-blue-soft! underline-offset-4 hover:underline">
+                  See your estimated borrowing power
+                  <ArrowDown className="size-4" aria-hidden="true" />
+                </a>
+              }
+            />
           </Reveal>
         </div></div>
       </header>
+
+      {built && (
+        <section id="borrowing-power" className="scroll-mt-20">
+          <div className="wrap" style={{ maxWidth: 760 }}>
+            <Reveal className="section-head reveal">
+              <div className="eyebrow">Borrowing Power</div>
+              <h2>How much could you borrow?</h2>
+              <p>Your DSCR tells a lender how well you cover today&rsquo;s payments. This estimates the new term debt your cash flow may support.</p>
+            </Reveal>
+            <ResultsGate
+              result={{
+                magnetId: MAGNET_ID,
+                tier: built.bp.tier,
+                score: built.bp.dscr === null ? null : Math.round(built.bp.dscr * 100) / 100,
+                priority: built.bp.priority,
+                flags: built.bp.overLeveraged ? ['over-leveraged'] : [],
+                outputs: {
+                  ...result!.inputs,
+                  ebitda: result!.ebitda,
+                  annual_debt_service: result!.annualDebtService,
+                  dscr: built.bp.dscr === null ? 'none' : built.bp.dscr.toFixed(2),
+                  borrowing_power: built.bp.amount ?? 0,
+                  borrowing_power_range: built.bp.range ? `${built.bp.range.low}-${built.bp.range.high}` : 'none',
+                  assumptions: ASSUMPTIONS
+                }
+              }}
+              teaser={
+                <div className={card}>
+                  <div className={eyebrow}>Your Borrowing Power Report</div>
+                  <p className="mb-0 mt-2 text-[15.5px] leading-relaxed text-slate">
+                    Based on your EBITDA of {usd(result!.ebitda)} and {usd(result!.annualDebtService)} a year in current debt
+                    payments, we&rsquo;ve estimated how much new term debt your cash flow may support, with every assumption shown.
+                  </p>
+                </div>
+              }
+              full={
+                <>
+                  <h3 className="m-0! font-heading text-[24px]! font-semibold leading-snug text-navy-deep">{built.report.headline}</h3>
+                  <p className="mb-0 mt-3 text-[15.5px] leading-relaxed text-slate">{built.report.summary}</p>
+                  {built.report.sections.map((s) => (
+                    <div key={s.heading} className="mt-6">
+                      <h4 className="m-0! mb-2! font-heading text-[17px]! font-semibold text-ink">{s.heading}</h4>
+                      <ul className="m-0 grid list-disc! gap-1.5 pl-5! text-[15px] leading-relaxed text-ink">
+                        {s.items!.map((i) => <li key={i}>{i}</li>)}
+                      </ul>
+                    </div>
+                  ))}
+                </>
+              }
+              report={built.report}
+              thankYou={{
+                note: 'Thanks for running your numbers. An estimate is a starting point; a short call is where we look at what a lender will actually see in your file, and what would move the number.',
+                secondary: { label: 'Rather talk to whoever’s free? Book an advisor', href: '/book-rr' }
+              }}
+            />
+          </div>
+        </section>
+      )}
 
       <section className="section-alt">
         <div className="wrap">
