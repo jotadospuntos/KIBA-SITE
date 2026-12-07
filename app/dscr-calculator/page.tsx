@@ -8,7 +8,7 @@ import DscrCalculatorPage from './DscrCalculatorPage';
 export const metadata: Metadata = {
   title: 'DSCR Calculator — Kingdom Impact Business Advisors',
   description:
-    'Work out your debt service coverage ratio in two steps: EBITDA from your latest tax return, then your monthly debt payments.',
+    'Work out your debt service coverage ratio in two steps: EBITDA from your latest tax return, then your monthly debt payments. Then see your estimated borrowing power.',
   alternates: { canonical: '/dscr-calculator' }
 };
 

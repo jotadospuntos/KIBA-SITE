@@ -14,10 +14,11 @@
  * `h1,h2,h3{ margin:0 }` beat Tailwind. Every <button> and heading here
  * therefore sets those with `!` (the same fix as components/debt-schedule).
  *
- * NOTHING LEAVES THE BROWSER. No API call in this prototype; inputs are only
- * autosaved to localStorage so the "build your debt schedule first" detour
- * doesn't lose slide 1. When the opt-in is added, revisit the hero copy that
- * says so.
+ * NOTHING LEAVES THE BROWSER from here. Inputs are only autosaved to
+ * localStorage so the "build your debt schedule first" detour doesn't lose
+ * slide 1. The opt-in lives on the page: `onResult` hands it the numbers and
+ * the page's ResultsGate sends them only when the visitor unlocks the
+ * borrowing-power report (lib/lead-magnets/borrowing-power.ts).
  *
  * NO LENDER THRESHOLDS in the result. "Lenders look for 1.25+" and the like
  * are lending claims, and the business hasn't supplied any. The result copy
@@ -49,6 +50,12 @@ import {
   totalMonthlyPayments,
   type McaFrequency
 } from '@/lib/dscr/calc';
+
+export type DscrResult = {
+  ebitda: number;
+  annualDebtService: number;
+  inputs: Record<string, number | string>;
+};
 
 const STORAGE_KEY = 'kiba-dscr-calculator';
 const MAX_OTHER = 5;
@@ -279,7 +286,9 @@ export default function DscrCalculator({
   forceMotion = false,
   taxYear = 2025,
   debtScheduleHref = '/debt-schedule',
-  advisorHref = '/book-rr'
+  advisorHref = '/book-rr',
+  onResult,
+  resultAction
 }: {
   forceMotion?: boolean;
   /* The latest tax year people are expected to have filed. A prop rather than
@@ -287,6 +296,10 @@ export default function DscrCalculator({
   taxYear?: number;
   debtScheduleHref?: string;
   advisorHref?: string;
+  /* The current result on a valid slide 2, else null. Flat, for the lead note. */
+  onResult?: (r: DscrResult | null) => void;
+  /* Extra line under the result's CTA (the page's borrowing-power link). */
+  resultAction?: ReactNode;
 }) {
   const [step, setStep] = useState<1 | 2>(1);
   const [form, setForm] = useState<FormState>(EMPTY);
@@ -375,6 +388,31 @@ export default function DscrCalculator({
   const annualDS = annualDebtService(debts);
   const dscrValue = dscr(ebitdaValue, annualDS);
   const mcaPerMonth = mcaMonthly(debts.mca, debts.mcaFrequency);
+
+  useEffect(() => {
+    if (!onResult || !hydrated) return;
+    if (step !== 2 || !slide2Valid) return onResult(null);
+    onResult({
+      ebitda: ebitdaValue,
+      annualDebtService: annualDS,
+      inputs: {
+        gross_revenue: amount(form.revenue),
+        net_income: amount(form.netIncome),
+        interest: amount(form.interest),
+        depreciation: amount(form.depreciation),
+        eidl_monthly: debts.eidl,
+        sba_monthly: debts.sba,
+        equipment_monthly: debts.equipment,
+        line_of_credit_monthly: debts.lineOfCredit,
+        mca_payment: debts.mca,
+        mca_frequency: debts.mcaFrequency,
+        mca_monthly: mcaPerMonth,
+        other_loans_monthly: debts.other.reduce((s, o) => s + o.monthly, 0),
+        monthly_payments: monthlyTotal
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- form covers every input
+  }, [hydrated, step, slide2Valid, form]);
 
   const shown = (key: string, error?: string) => (touched.has(key) ? error : undefined);
 
@@ -706,6 +744,7 @@ export default function DscrCalculator({
                       </a>
                       <span className="text-[13.5px] text-white/60">See what this means for your funding options.</span>
                     </div>
+                    {resultAction}
                   </>
                 )}
               </div>
