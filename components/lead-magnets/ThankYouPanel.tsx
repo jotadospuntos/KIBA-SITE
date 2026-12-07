@@ -14,13 +14,15 @@ export default function ThankYouPanel({
   magnetId,
   tier,
   note,
-  secondary
+  secondary,
+  bookLabel = 'Book a call with Michael'
 }: {
   magnetId: string;
   tier: string;
   /* The placeholder card's text, until the video exists. */
   note: string;
   secondary?: { label: string; href: string };
+  bookLabel?: string;
 }) {
   const video = leadMagnetConfig.michaelVideos[magnetId];
 
@@ -51,7 +53,7 @@ export default function ThankYouPanel({
           onClick={() => track('lm_booking_click', { magnet_id: magnetId, tier })}
         >
           <CalendarDays className="size-4" aria-hidden="true" />
-          Book a call with Michael
+          {bookLabel}
         </a>
         {secondary && (
           <a href={secondary.href} className={`${quietBtn} text-white/80! hover:text-white!`}>

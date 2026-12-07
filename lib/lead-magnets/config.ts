@@ -28,7 +28,16 @@ export const leadMagnetConfig = {
     defaultFeesPct: 0.03, // CONFIRM — closing + guaranty fee estimate
     defaultBuyerSalary: 80000 // CONFIRM
   },
-  sellerCTA: 'michael-call' as 'michael-call' | 'partner-broker', // TBD by KIBA (handoffs 09, 10)
+  paymentRelief: {
+    /* Payments per month. Daily/weekly are the business's round figures, the
+       same as MCA_MULTIPLIER in lib/dscr/calc.ts (DSCR calculator, debt schedule). */
+    monthlyFactor: { daily: 22, weekly: 4, biweekly: 26 / 12, monthly: 1 },
+    /* Share of monthly revenue going to these payments. Shown on the free
+       teaser (approved by the human); CONFIRM the cut-offs with Michael. */
+    heavyPct: 0.1,
+    criticalPct: 0.2
+  },
+  sellerCTA:'michael-call' as 'michael-call' | 'partner-broker', // TBD by KIBA (handoffs 09, 10)
   /* Michael's personal GHL calendar (the homepage's). CONFIRM: the round-robin
      page /book-rr is the alternative if leads should reach whoever is free. */
   bookingUrl: 'https://api.leadconnectorhq.com/widget/booking/hNVlyN1rtNcxpWkSshP8',

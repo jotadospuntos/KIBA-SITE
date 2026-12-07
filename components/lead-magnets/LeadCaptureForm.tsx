@@ -21,10 +21,12 @@ export type LeadResult = Omit<Lead, 'firstName' | 'email' | 'phone' | 'smsConsen
 export default function LeadCaptureForm({
   result,
   submitLabel = 'Email me my full report',
+  phoneHint = 'Want Michael to review your results personally? Add your number.',
   onSuccess
 }: {
   result: LeadResult;
   submitLabel?: string;
+  phoneHint?: string;
   onSuccess: (lead: Lead) => void;
 }) {
   const [firstName, setFirstName] = useState('');
@@ -105,7 +107,7 @@ export default function LeadCaptureForm({
         <label htmlFor="lm-phone" className="mb-1 block font-sans text-[14px] font-semibold text-ink">
           Phone <span className="font-normal text-slate">(optional)</span>
         </label>
-        <p className="mb-1.5 text-[13.5px] text-slate">Want Michael to review your results personally? Add your number.</p>
+        <p className="mb-1.5 text-[13.5px] text-slate">{phoneHint}</p>
         <input id="lm-phone" type="tel" autoComplete="tel" className={inputClass} value={phone} onChange={(e) => setPhone(e.target.value)} {...field('phone')} />
         {err('phone')}
       </div>
