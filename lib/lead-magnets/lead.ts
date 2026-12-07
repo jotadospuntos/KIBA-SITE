@@ -1,0 +1,81 @@
+import { z } from 'zod';
+import { emailSchema } from '@/lib/debt-schedule/schema';
+
+/*
+ * The lead every magnet submits, validated by the same schema in the browser
+ * and in app/api/lead-magnets. Tier, flags and ref become GHL tags, so they are
+ * slugs only - nothing a visitor types can reach a tag unfiltered.
+ */
+
+const slug = z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/);
+const short = z.string().trim().max(500);
+
+export const PRIORITIES = ['hot', 'warm', 'nurture'] as const;
+export type Priority = (typeof PRIORITIES)[number];
+
+/* Lowercased, unsafe characters dropped. For ?ref= before it becomes a tag. */
+export const toSlug = (s: string) =>
+  s.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+
+export const attributionSchema = z.object({
+  utm_source: short.optional(),
+  utm_medium: short.optional(),
+  utm_campaign: short.optional(),
+  utm_term: short.optional(),
+  utm_content: short.optional(),
+  ref: slug.optional(),
+  referrer: short.optional(),
+  landingPage: short.optional(),
+  firstSeen: short.optional()
+});
+export type Attribution = z.infer<typeof attributionSchema>;
+
+export const leadSchema = z.object({
+  magnetId: slug,
+  firstName: z.string().trim().min(1, 'Please enter your first name.').max(60),
+  email: emailSchema,
+  phone: z
+    .string()
+    .trim()
+    .max(30)
+    .refine((p) => p === '' || p.replace(/\D/g, '').length >= 10, 'Please enter a full phone number, or leave it blank.'),
+  /* Only meaningful with a phone; the server drops it without one. */
+  smsConsent: z.boolean(),
+  tier: slug,
+  score: z.number().finite().nullable(),
+  priority: z.enum(PRIORITIES),
+  flags: z.array(slug).max(10),
+  /* The tool's computed results, for the GHL note. Flat and bounded. */
+  outputs: z
+    .record(z.string().max(60), z.union([z.string().max(500), z.number().finite(), z.boolean()]))
+    .refine((o) => Object.keys(o).length <= 60, 'Too many outputs.'),
+  attribution: attributionSchema
+});
+export type Lead = z.infer<typeof leadSchema>;
+
+/* The GHL tag convention (handoff 00, 2.4). */
+export function leadTags(lead: Lead): string[] {
+  return [
+    `lm:${lead.magnetId}`,
+    `tier:${lead.tier}`,
+    `priority:${lead.priority}`,
+    ...lead.flags.map((f) => `flag:${f}`),
+    ...(lead.attribution.ref ? [`ref:${lead.attribution.ref}`] : []),
+    ...(lead.phone && lead.smsConsent ? ['sms:consented'] : [])
+  ];
+}
+
+/* The report a magnet produces: rendered as the PDF, and the same shape any
+   future emailed copy will use. */
+export type ReportSection = {
+  heading: string;
+  body?: string;
+  items?: string[];
+  bars?: { label: string; value: number; max: number }[];
+};
+export type Report = {
+  magnetName: string; // "The Bank-Ready Score"
+  headline: string; // "Almost there — 68 / 100"
+  summary: string;
+  sections: ReportSection[];
+};

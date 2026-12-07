@@ -1,0 +1,46 @@
+/*
+ * leadMagnetConfig — every assumption a lead-magnet tool uses. No tool may
+ * hard-code a rate, term, threshold or URL; it reads it from here.
+ *
+ * CONFIRM = Michael confirms the number (and updates it when rates move).
+ * VERIFY  = a lender / SBA rule that must be checked before launch.
+ *
+ * These are estimate inputs for calculators, not quotes. Anything shown to a
+ * visitor is labelled as an estimate (components/lead-magnets/Disclaimer).
+ */
+
+export const leadMagnetConfig = {
+  rates: {
+    sbaTermRate: 0.105, // CONFIRM with Michael — representative 10-yr rate for estimates
+    sbaTermYears: 10, // CONFIRM
+    realEstateRate: 0.095, // CONFIRM
+    realEstateYears: 25, // CONFIRM
+    consolidationRate: 0.11 // CONFIRM — illustrative rate for the MCA comparison
+  },
+  dscr: {
+    /* /dscr-calculator deliberately shows NO thresholds (decided by the
+       business). A magnet that displays these needs the human's sign-off. */
+    targetLenderDSCR: 1.25, // CONFIRM — what lenders commonly look for
+    strongDSCR: 1.5 // CONFIRM
+  },
+  acquisition: {
+    defaultDownPaymentPct: 0.1, // VERIFY current SBA equity-injection rules
+    defaultFeesPct: 0.03, // CONFIRM — closing + guaranty fee estimate
+    defaultBuyerSalary: 80000 // CONFIRM
+  },
+  sellerCTA: 'michael-call' as 'michael-call' | 'partner-broker', // TBD by KIBA (handoffs 09, 10)
+  /* Michael's personal GHL calendar (the homepage's). CONFIRM: the round-robin
+     page /book-rr is the alternative if leads should reach whoever is free. */
+  bookingUrl: 'https://api.leadconnectorhq.com/widget/booking/hNVlyN1rtNcxpWkSshP8',
+  /* magnetId -> video embed URL. Missing or null shows the "A note from Michael" card. */
+  michaelVideos: {} as Record<string, string | null>
+} as const;
+
+export const DISCLAIMER =
+  'Estimates only, based on the information you entered and general lending assumptions. This is not a loan offer, approval, or commitment. KIBA does not originate loans or make credit decisions.';
+
+export const MICHAEL = {
+  name: 'Michael Sylkatis',
+  role: 'Founder & Principal Advisor', // verbatim from app/meet-our-team/team-data.ts
+  photo: '/advisors/img/michael-sylkatis.jpg'
+};

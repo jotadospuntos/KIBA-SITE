@@ -1,0 +1,123 @@
+# Lead magnet foundation — notes for every later session
+
+Read this instead of re-discovering. Built on branch `lead-magnets`. The demo that uses every piece end
+to end is **`/lead-magnets/demo`** (`app/lead-magnets/demo/DemoPage.tsx`, noindex, unlinked). Copy its
+shape for a new magnet, and delete it once the first real magnet ships.
+
+## Stack (short)
+
+Next.js 14 App Router, React 18, Tailwind v4 (tokens in `app/globals.css` `@theme`), framer-motion,
+GSAP, zod, pdf-lib, Vercel (Blob, cron). **Read `CLAUDE.md` first**, especially the `home.css`
+trap (its bare `section`/`button`/`footer`/`nav` rules beat Tailwind, so put `!` on colliding
+utilities), the motion checklist and the testimonial rule. New routes are `app/<route>/page.tsx`
+(server, metadata) + a client component. An indexed magnet goes in `app/sitemap.ts` and, if it
+belongs in the nav, in `lib/tools.ts`.
+
+## The pieces
+
+| Piece | File | Use |
+| --- | --- | --- |
+| Config | `lib/lead-magnets/config.ts` | `leadMagnetConfig` (rates, DSCR, acquisition, `sellerCTA`, `bookingUrl`, `michaelVideos`), `DISCLAIMER`, `MICHAEL`. Every number is marked CONFIRM/VERIFY. **Never hard-code an assumption in a tool.** |
+| Landing template | `components/lead-magnets/MagnetLanding.tsx` | The whole page: the site hero (SplitText/HeroBlobs/HeroReveal, with the report mockup as the panel), Michael + Counter stats, the `#tool` section (your tool, via a `children(forceMotion)` render prop), testimonials, footer. Fires `lm_view` and captures attribution. |
+| ToolShell | `components/lead-magnets/ToolShell.tsx` | `questions: Question[]`, each `kind: 'single' \| 'multi'` (option cards) or `'custom'` (`render(value, setValue)` + `isValid`). Calls `onComplete(answers)`. One question per screen, a progress bar, and Back keeps answers. |
+| ResultsGate | `components/lead-magnets/ResultsGate.tsx` | Props: `result` (magnetId, tier, score, priority, flags, outputs), `teaser`, `full`, `report`, `thankYou`. The teaser is free; the full report, PDF and ThankYouPanel come after capture. |
+| LeadCaptureForm | `components/lead-magnets/LeadCaptureForm.tsx` | Used by ResultsGate, and usable alone (gated guides). First name, email, optional phone, SMS consent (shown only with a phone, unchecked, optional), Turnstile. |
+| ThankYouPanel | `components/lead-magnets/ThankYouPanel.tsx` | Michael's video (`michaelVideos[magnetId]`) or a placeholder note card, the booking button, and a per-magnet secondary CTA. |
+| Disclaimer | `components/lead-magnets/Disclaimer.tsx` | Default text comes from config; there's an `onDark` variant. ResultsGate already shows it. |
+| Button/card classes | `components/lead-magnets/ui.ts` | `primaryBtn`, `quietBtn`, `inputClass`, `card`, `eyebrow` (already safe against home.css). |
+| Lead schema + tags | `lib/lead-magnets/lead.ts` | `leadSchema` (shared by client and server), `leadTags()`, the `Report` type. |
+| Analytics + attribution | `lib/lead-magnets/track.ts` | `track(event, { magnet_id, tier?, step? })`, `captureAttribution()`. |
+| PDF | `lib/lead-magnets/report-pdf.ts` | `buildReportPdf({ report, firstName, logoPng, photoJpg })`. Generic layout: headline, summary, sections of body / bars / bullet items, Michael + booking link, the disclaimer on every page. |
+| Server | `app/api/lead-magnets/route.ts`, `lib/lead-magnets/ghl.ts` | One endpoint for every magnet. |
+
+### A magnet's `Report`
+
+```ts
+{ magnetName, headline, summary, sections: [{ heading, body?, items?, bars?: [{label, value, max}] }] }
+```
+Build it from the same computed results as the on-page `full` view, so the two can't disagree.
+Helvetica only encodes WinAnsi: other characters are swapped (≈ → ~) or become `?`.
+
+## Lead capture → GoHighLevel
+
+- Uses the same **Private Integration token** (`GHL_PRIVATE_TOKEN`) and location as the debt
+  schedule (decided). Three calls: upsert by email (firstName, email, phone,
+  `source: lead-magnet:<id>`), tags (a separate call, so existing tags survive), then a note.
+- **Tags:** `lm:<id>`, `tier:<tier>`, `priority:hot|warm|nurture`, `flag:<flag>` per flag,
+  `ref:<code>` from `?ref=`, and `sms:consented` when a phone was given with consent. Tier, flags
+  and ref are validated as slugs, so nothing a visitor types reaches a tag.
+- **Custom fields: none yet.** Each one has to be created in GHL first and its id added to
+  `ghl.ts`. Until then the **note** carries every `outputs` entry, the score, the tier, SMS
+  consent (with a timestamp) and attribution (UTMs, referrer, landing page, ref, first seen,
+  submitted). Keep `outputs` flat (≤60 keys, values ≤500 chars).
+- **Failure:** the visitor still gets their result. The lead is saved to private Blob
+  (`lead-magnets/<uuid>/`) with a `ghl-failed.json` marker. It shows on `/admin/failed-syncs`
+  with **Retry**, and the existing cleanup cron sweeps it after 45 days.
+- **Mock mode:** when running locally (not on Vercel) with `GHL_PRIVATE_TOKEN` unset or empty,
+  Turnstile and GHL are skipped and the tags are logged instead: `GHL_PRIVATE_TOKEN= npm run dev`.
+  Mock mode never applies on Vercel.
+- **Env vars:** none new. `GHL_PRIVATE_TOKEN`, `TURNSTILE_SECRET_KEY` and `BLOB_READ_WRITE_TOKEN`
+  are already set for the debt schedule.
+- Turnstile only renders on hostnames configured in Cloudflare, so outside mock mode the form
+  can't pass it on `localhost`. Test real submissions on a Vercel preview.
+
+## Email: not built (decided — later)
+
+There is no mailer. The report is **unlocked on the page and downloaded as a PDF built in the
+browser** (nothing is stored). That's why the copy says "Unlock my full report", not "Email me".
+When email is added: build the same PDF server-side in the route (pdf-lib runs there; read the
+images from `public/`), send it, and change `UNLOCK_COPY` in `ResultsGate.tsx`. In the meantime a
+GHL workflow triggered by the `lm:<id>` tag can send follow-up emails.
+
+## Analytics
+
+GA4 (`gtag`) and the Meta Pixel (`fbq`) come from `app/layout.tsx`. There is no GTM and no
+LinkedIn tag. Who fires each event:
+
+- `lm_view`: MagnetLanding
+- `lm_start`: the first answer
+- `lm_step_complete` (with `step`) and `lm_complete`: ToolShell
+- `lm_gate_view` and `lm_pdf_download`: ResultsGate
+- `lm_lead_submit`: LeadCaptureForm
+- `lm_booking_click`: ThankYouPanel
+
+All of them carry `magnet_id` and `tier` (`none` before there's a result). `lm_lead_submit` is
+also sent to Meta as the standard **`Lead`** event. **One manual step for a human:** mark
+`lm_lead_submit` as a key event in GA4 (Admin → Events).
+
+## Rules a magnet must follow (from CLAUDE.md, applied here)
+
+- **Motion:** MagnetLanding already wires SplitText/HeroBlobs/HeroReveal/Reveal/Counter and
+  `useMotionPreference()`. Pass its `forceMotion` into ToolShell and into any framer animation.
+- **Testimonials:** MagnetLanding renders `<TestimonialsSection />`, the site's single
+  treatment. That covers the handoff's "one testimonial".
+- **No navy CTA band:** the brief wants one primary button, and booking comes after unlock.
+- **Indexing:** `noindex` until a magnet launches and is listed; then add it to `app/sitemap.ts`.
+- **No lender thresholds** shown as fact without the business's sign-off (see `/dscr-calculator`).
+- **Hero image:** each magnet needs a **report mockup image** for the hero panel (~2600×2000,
+  subject near the middle; see CLAUDE.md "Cutting a new hero photo"). The demo borrows an
+  existing photo.
+
+## Verification run (2026-12-07)
+
+- **Self-check:** `npx tsx scripts/test-lead-magnets.ts` (schema, tags, slugs, and the PDF
+  including page breaks) passes and writes `scripts/out/lead-magnet-report.pdf`.
+- **Browser run** of `/lead-magnets/demo` at 390px in mock mode:
+  - every event fired, in order;
+  - answers survived Back;
+  - the consent box stayed hidden until a phone was typed;
+  - UTMs reached the API, and `?ref=Partner One` arrived as `ref:partner-one`;
+  - the mock logged `lm:demo, tier:almost-there, priority:hot, flag:mca, ref:partner-one, sms:consented`;
+  - the PDF downloaded.
+- **Motion:** `?motion=1` under reduced motion sets `force-motion`.
+- **Hero height** matches `/meet-our-team`.
+- **Not yet done:** a real submission that creates a GHL contact. That needs a Vercel preview,
+  because of Turnstile.
+
+## Open items for KIBA
+
+- CONFIRM/VERIFY every number in `config.ts`, plus `sellerCTA`, plus whether "Book a call with
+  Michael" should open his calendar (current) or the round robin.
+- Michael's videos (`michaelVideos`).
+- The site's SMS terms say reply **OUT** to opt out, and the consent text matches them. Carriers
+  expect **STOP** to work as well (GHL handles it), so the terms should probably mention STOP too.

@@ -1,0 +1,58 @@
+/*
+ * npx tsx scripts/test-lead-magnets.ts
+ * Checks the lead schema, the GHL tag convention and the PDF template; writes
+ * scripts/out/lead-magnet-report.pdf (gitignored) to look at.
+ */
+import assert from 'node:assert/strict';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { leadSchema, leadTags, toSlug } from '../lib/lead-magnets/lead';
+import { buildReportPdf } from '../lib/lead-magnets/report-pdf';
+
+const good = {
+  magnetId: 'bank-ready-score',
+  firstName: 'Ana',
+  email: 'ana@example.com',
+  phone: '(251) 210-8445',
+  smsConsent: true,
+  tier: 'almost-there',
+  score: 68,
+  priority: 'warm',
+  flags: ['mca'],
+  outputs: { cashFlow: 18, revenueBand: '$500K–$1M' },
+  attribution: { utm_source: 'facebook', ref: 'rivenway', landingPage: '/bank-ready-score?utm_source=facebook' }
+};
+
+const lead = leadSchema.parse(good);
+assert.deepEqual(leadTags(lead), ['lm:bank-ready-score', 'tier:almost-there', 'priority:warm', 'flag:mca', 'ref:rivenway', 'sms:consented']);
+assert.deepEqual(leadTags({ ...lead, phone: '', flags: [], attribution: {} }), ['lm:bank-ready-score', 'tier:almost-there', 'priority:warm']);
+
+// Anything that becomes a tag must be a slug.
+assert.equal(leadSchema.safeParse({ ...good, tier: 'Almost There' }).success, false);
+assert.equal(leadSchema.safeParse({ ...good, attribution: { ref: 'x,y' } }).success, false);
+assert.equal(leadSchema.safeParse({ ...good, priority: 'urgent' }).success, false);
+assert.equal(leadSchema.safeParse({ ...good, email: 'nope' }).success, false);
+assert.equal(leadSchema.safeParse({ ...good, phone: '555' }).success, false);
+assert.equal(leadSchema.safeParse({ ...good, phone: '' }).success, true);
+assert.equal(leadSchema.safeParse({ ...good, outputs: Object.fromEntries(Array.from({ length: 61 }, (_, i) => [`k${i}`, i])) }).success, false);
+assert.equal(toSlug('  RivenWay Partners!! '), 'rivenway-partners');
+assert.equal(toSlug('---'), '');
+
+buildReportPdf({
+  report: {
+    magnetName: 'The Bank-Ready Score',
+    headline: 'Almost there — 68 / 100',
+    summary: 'A few fixes could change your terms. Characters Helvetica can’t encode (≈ → ✓) must not throw.',
+    sections: [
+      { heading: 'Your four pillars', bars: [{ label: 'Cash flow', value: 18, max: 25 }, { label: 'Credit', value: 30, max: 25 }] },
+      { heading: 'Your top 3 fixes', items: Array.from({ length: 30 }, (_, i) => `Fix ${i + 1}: a long line that has to wrap across the width of the page so the wrapping and the page breaks both get exercised.`) }
+    ]
+  },
+  firstName: 'Ana',
+  logoPng: new Uint8Array(readFileSync('public/img/kiba-logo.png')),
+  photoJpg: new Uint8Array(readFileSync('public/advisors/img/michael-sylkatis.jpg'))
+}).then((pdf) => {
+assert.equal(Buffer.from(pdf.slice(0, 5)).toString(), '%PDF-');
+mkdirSync('scripts/out', { recursive: true });
+writeFileSync('scripts/out/lead-magnet-report.pdf', pdf);
+console.log('lead magnets: all checks passed; wrote scripts/out/lead-magnet-report.pdf');
+});

@@ -695,6 +695,22 @@ promoted on the homepage by `components/DscrPromo`.
 
 ---
 
+## Lead magnets (foundation built; magnets pending)
+
+Shared pieces for ~10 calculators, assessments and guides. **Read
+`docs/lead-magnets/FOUNDATION-NOTES.md` before building one**; each magnet has its own handoff in
+`docs/lead-magnets/`. Where things are:
+
+- `components/lead-magnets/`: MagnetLanding, ToolShell, ResultsGate, LeadCaptureForm,
+  ThankYouPanel, Disclaimer.
+- `lib/lead-magnets/`: the config holding every CONFIRM/VERIFY assumption, the lead schema and
+  tags, analytics, the PDF.
+- `app/api/lead-magnets`: the one endpoint, which sends to GHL with the debt schedule's token.
+  Failures land on `/admin/failed-syncs`.
+
+**No email yet (decided):** the report unlocks on the page and downloads as a PDF built in the
+browser. `/lead-magnets/demo` is a noindex test page; delete it when the first magnet ships.
+
 ## `/admin` + the database (steps 1–2 of 4 built)
 
 A staff dashboard on a real database. Built in steps: (1) **foundation** — database, login,

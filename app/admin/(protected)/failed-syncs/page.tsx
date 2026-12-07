@@ -14,7 +14,8 @@ const smallButton =
 const KIND_LABEL: Record<SyncFailure['kind'], string> = {
   'debt-schedule': 'Debt schedule',
   'funding-application': 'Funding application',
-  'tax-returns': 'Tax returns'
+  'tax-returns': 'Tax returns',
+  'lead-magnet': 'Lead magnet'
 };
 
 const STEP: Record<string, string> = { upsert: 'creating the contact', tag: 'adding the tag', note: 'adding the note' };
@@ -94,7 +95,7 @@ export default async function FailedSyncsPage({
               )}
 
               <div className="mt-4 flex flex-wrap gap-2">
-                {f.kind === 'tax-returns' && f.contact && (
+                {(f.kind === 'tax-returns' || f.kind === 'lead-magnet') && f.contact && (
                   <form action={retrySync}>
                     <input type="hidden" name="id" value={f.id} />
                     <input type="hidden" name="kind" value={f.kind} />
