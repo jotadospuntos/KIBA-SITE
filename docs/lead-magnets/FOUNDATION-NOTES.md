@@ -1,8 +1,11 @@
 # Lead magnet foundation — notes for every later session
 
-Read this instead of re-discovering. Built on branch `lead-magnets`. The demo that uses every piece end
-to end is **`/lead-magnets/demo`** (`app/lead-magnets/demo/DemoPage.tsx`, noindex, unlinked). Copy its
-shape for a new magnet, and delete it once the first magnet built on MagnetLanding + ToolShell ships.
+Read this instead of re-discovering. Built on branch `lead-magnets`. The demo page that once used every
+piece is gone; **copy `/bank-ready-score`** (`app/bank-ready-score/BankReadyScorePage.tsx`, with the
+scoring as pure data in `lib/lead-magnets/bank-ready-score.ts`) for a new magnet.
+
+**Built:** 01 `bank-ready-score` on MagnetLanding + ToolShell. Tiers `bank-ready | almost-there |
+build-first`, flag `mca`; the note carries every answer's label, each pillar and the uncapped tier.
 
 **Built:** 06 `deal-stress-test` on MagnetLanding + ToolShell (one `single` question, then three
 `custom` steps that each store an object). Tiers `pencils | tight | no-cashflow`, always `priority:hot`.
@@ -145,7 +148,7 @@ also sent to Meta as the standard **`Lead`** event. **One manual step for a huma
 - **Indexing:** `noindex` until a magnet launches and is listed; then add it to `app/sitemap.ts`.
 - **No lender thresholds** shown as fact without the business's sign-off (see `/dscr-calculator`).
 - **Hero image:** each magnet needs a **report mockup image** for the hero panel (~2600×2000,
-  subject near the middle; see CLAUDE.md "Cutting a new hero photo"). The demo borrows an
+  subject near the middle; see CLAUDE.md "Cutting a new hero photo"). /bank-ready-score borrows an
   existing photo.
 
 ## Verification run (2026-12-07)
