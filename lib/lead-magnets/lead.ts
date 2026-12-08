@@ -53,10 +53,15 @@ export const leadSchema = z.object({
 });
 export type Lead = z.infer<typeof leadSchema>;
 
+/* Magnets whose unlock also delivers another one. Server-side, so a visitor
+   can't add a bundle tag. GHL workflows use it to avoid sending twice. */
+const BUNDLES: Record<string, string[]> = { 'deal-stress-test': ['buyers-kit'] };
+
 /* The GHL tag convention (handoff 00, 2.4). */
 export function leadTags(lead: Lead): string[] {
   return [
     `lm:${lead.magnetId}`,
+    ...(BUNDLES[lead.magnetId] ?? []).map((b) => `lm:${b}`),
     `tier:${lead.tier}`,
     `priority:${lead.priority}`,
     ...lead.flags.map((f) => `flag:${f}`),
@@ -72,10 +77,14 @@ export type ReportSection = {
   body?: string;
   items?: string[];
   bars?: { label: string; value: number; max: number }[];
+  /* Draw items as empty tick boxes (a printable checklist) instead of bullets. */
+  checkboxes?: boolean;
 };
 export type Report = {
   magnetName: string; // "The Bank-Ready Score"
   headline: string; // "Almost there — 68 / 100"
   summary: string;
   sections: ReportSection[];
+  /* Replaces the calculator disclaimer, for magnets that estimate nothing. */
+  disclaimer?: string;
 };

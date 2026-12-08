@@ -17,6 +17,7 @@ import { Adorned } from '@/components/debt-schedule/fields';
 import { formatMoneyInput, parseNumber } from '@/lib/debt-schedule/format';
 import { leadMagnetConfig } from '@/lib/lead-magnets/config';
 import type { Report } from '@/lib/lead-magnets/lead';
+import { unlockChecklist } from '@/lib/lead-magnets/buyers-checklist';
 import {
   ASSUMPTIONS,
   MAGNET_ID,
@@ -362,7 +363,10 @@ export default function DealStressTestPage() {
         return (
           <ResultsGate
             result={{ magnetId: MAGNET_ID, tier: r.verdict, score: r.dscr === null ? null : Math.round(r.dscr * 100) / 100, priority: 'hot', flags: [], outputs }}
-            unlockLabel="Unlock my full breakdown"
+            unlockLabel="Unlock my full breakdown + the Buyer’s Kit"
+            /* The Buyer's Kit: this unlock also opens /buyers-checklist in this browser
+               (the lm:buyers-kit tag is added server-side, in leadTags). */
+            onUnlock={(l) => unlockChecklist(l.firstName)}
             teaser={
               <div className={card}>
                 <div className={eyebrow}>Your verdict</div>
@@ -393,8 +397,8 @@ export default function DealStressTestPage() {
             thankYou={{
               bookLabel: 'Talk through this deal with Michael',
               note: 'A deal that pencils on paper still has to get through underwriting. On a short call I’ll walk through your numbers with you and tell you honestly where a lender will push.',
-              // shortcut: the Buyer's Checklist (handoff 08) and green-card guide (07) aren't built; link them here when they are.
-              secondary: { label: 'How acquisition loans work', href: '/capital-solutions/business-acquisition-loans' }
+              // shortcut: the green-card guide (07) isn't built; link it here when it is.
+              secondary: { label: 'Open your Buyer’s Checklist', href: '/buyers-checklist' }
             }}
           />
         );

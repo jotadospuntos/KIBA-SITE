@@ -8,7 +8,7 @@
  * the timestamp. Posts to /api/lead-magnets.
  */
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import Turnstile from '@/components/debt-schedule/Turnstile';
 import type { TurnstileHandle } from '@/components/debt-schedule/Turnstile';
 import { leadSchema } from '@/lib/lead-magnets/lead';
@@ -22,11 +22,14 @@ export default function LeadCaptureForm({
   result,
   submitLabel = 'Email me my full report',
   phoneHint = 'Want Michael to review your results personally? Add your number.',
+  before,
   onSuccess
 }: {
   result: LeadResult;
   submitLabel?: string;
   phoneHint?: string;
+  /* Extra questions above the fields; the parent folds their answers into `result`. */
+  before?: ReactNode;
   onSuccess: (lead: Lead) => void;
 }) {
   const [firstName, setFirstName] = useState('');
@@ -90,6 +93,7 @@ export default function LeadCaptureForm({
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-4">
+      {before}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="lm-firstName" className="mb-1.5 block font-sans text-[14px] font-semibold text-ink">First name</label>

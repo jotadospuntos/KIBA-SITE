@@ -727,8 +727,8 @@ verdict (Pencils / Tight / Doesn't cash-flow) shows on the FREE teaser here, unl
 `/dscr-calculator`; seller-note default 6% / 10 yr (`acquisition.sellerNoteRate/Years`, CONFIRM).
 Tier = verdict (`tier:pencils|tight|no-cashflow`, the handoff's `verdict:` tag), always
 `priority:hot`; the LOI-stage answer goes in the note. The levers are a what-if on top of the
-result: they don't change what was submitted or the PDF. Links to the Buyer's Checklist (08) and
-green-card guide (07) wait until those exist.
+result: they don't change what was submitted or the PDF. Its thank-you links to the Buyer's Checklist
+(08); the green-card guide (07) waits until it exists.
 
 **Built: `seller-financeability` (09)** at `/can-a-buyer-finance-your-business`, **noindex and
 unlinked until launch**. Shares the price solver with 06 (`lib/lead-magnets/price-solver.ts`); math in
@@ -749,6 +749,15 @@ pillar explanations are gated. **Decided by the human:** the timeline question i
 → warm, the rest → nurture. **Every answer option, move and pillar explanation is drafted and marked
 REVIEW for Michael**, as are the concentration % bands. Six monthly emails are drafted (not wired)
 in `docs/lead-magnets/content/10-emails.md`.
+
+**Built: `buyers-checklist` (08)** at `/buyers-checklist`, **noindex and unlinked until launch**. A gated
+guide (form first, then a tick-off checklist saved in localStorage, plus a PDF); content in
+`lib/lead-magnets/buyers-checklist.ts`, all **REVIEW for Michael** (the `why` lines and intros are
+Claude's drafts). **Decided by the human:** optional "Where are you in the process?" question in the
+form (`flag:stage-*`, Under LOI = hot, else warm). **The Buyer's Kit:** every Deal Stress Test (06)
+lead is also tagged `lm:buyers-kit` (server-side, `leadTags`), and 06's unlock opens the checklist in
+the same browser without a second form. GHL's checklist email workflow must skip `lm:buyers-kit`
+contacts so nobody is emailed twice.
 
 ## `/admin` + the database (steps 1–2 of 4 built)
 
@@ -1322,7 +1331,7 @@ Until the launch this repo served only `go.kibadvisors.com`, and the WordPress s
 - **Indexing is per page.** Indexed and listed in `app/sitemap.ts`: `/`, `/about-us`,
   `/meet-our-team`, `/capital-solutions` + the six programs, `/blog` + posts, `/contact-us`,
   `/referral-partners`, `/dscr-calculator`, both legal pages. **Still `noindex`**, and absent from the sitemap: `/thank-you`,
-  `/ty-cal`, `/book-rr`, `/business-acquisitions`, `/debt-schedule`, `/tax-returns`, `/funding-application` (+ `/next-steps`), `/deal-stress-test`, `/can-a-buyer-finance-your-business` and `/exit-readiness` (until launch), `/partners/*`, `/advisors/*`
+  `/ty-cal`, `/book-rr`, `/business-acquisitions`, `/debt-schedule`, `/tax-returns`, `/funding-application` (+ `/next-steps`), `/deal-stress-test`, `/can-a-buyer-finance-your-business`, `/exit-readiness` and `/buyers-checklist` (until launch), `/partners/*`, `/advisors/*`
   and `/v2`. Those are booking-flow, campaign or partner-specific pages. Add a new page to
   both places or neither.
 - **DNS is Cloudflare; email is Google Workspace MX on the same zone.** Only the apex and `www`

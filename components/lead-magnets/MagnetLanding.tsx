@@ -45,6 +45,7 @@ export default function MagnetLanding({
   heroImageAlt,
   toolHeading,
   toolIntro,
+  toolNote = 'No credit pull. Your answers stay in your browser until you unlock your full report.',
   children
 }: {
   magnetId: string;
@@ -58,6 +59,8 @@ export default function MagnetLanding({
   heroImageAlt: string;
   toolHeading: string;
   toolIntro?: string;
+  /* The line under the tool, before the privacy link. */
+  toolNote?: string;
   /* The tool: ToolShell, then ResultsGate once complete. Receives forceMotion. */
   children: (forceMotion: boolean) => ReactNode;
 }) {
@@ -147,7 +150,7 @@ export default function MagnetLanding({
           <Reveal className="reveal mx-auto max-w-[760px]">
             {children(forceMotion)}
             <p className="mt-6 text-center text-[13px] text-slate">
-              No credit pull. Your answers stay in your browser until you unlock your full report.{' '}
+              {toolNote}{' '}
               <a href="/privacy-policy" className="text-blue! underline">Privacy Policy</a>
             </p>
           </Reveal>

@@ -29,7 +29,7 @@ const UNLOCK_COPY = {
   button: 'Unlock my full report'
 };
 
-async function downloadPdf(report: Report, firstName: string) {
+export async function downloadPdf(report: Report, firstName: string) {
   const [{ buildReportPdf }, logo, photo] = await Promise.all([
     import('@/lib/lead-magnets/report-pdf'),
     fetch('/img/kiba-logo.png').then((r) => r.arrayBuffer()),
@@ -51,7 +51,8 @@ export default function ResultsGate({
   report,
   thankYou,
   unlockLabel = UNLOCK_COPY.button,
-  phoneHint
+  phoneHint,
+  onUnlock
 }: {
   result: LeadResult;
   teaser: ReactNode;
@@ -60,6 +61,7 @@ export default function ResultsGate({
   thankYou: { note: string; secondary?: { label: string; href: string }; bookLabel?: string };
   unlockLabel?: string;
   phoneHint?: string;
+  onUnlock?: (lead: Lead) => void;
 }) {
   const [lead, setLead] = useState<Lead | null>(null);
   const [pdfState, setPdfState] = useState<'idle' | 'working' | 'error'>('idle');
@@ -122,7 +124,7 @@ export default function ResultsGate({
               <h3 className="m-0! font-heading text-[20px]! font-semibold text-ink">{UNLOCK_COPY.heading}</h3>
             </div>
             <p className="mb-5 text-[15px] leading-relaxed text-slate">{UNLOCK_COPY.body}</p>
-            <LeadCaptureForm result={result} submitLabel={unlockLabel} phoneHint={phoneHint} onSuccess={setLead} />
+            <LeadCaptureForm result={result} submitLabel={unlockLabel} phoneHint={phoneHint} onSuccess={(l) => { setLead(l); onUnlock?.(l); }} />
           </div>
         </>
       )}

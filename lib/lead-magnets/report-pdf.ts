@@ -93,7 +93,8 @@ export async function buildReportPdf({ report, firstName, date = new Date(), log
     }
     for (const item of s.items ?? []) {
       if (y < M + 40) newPage();
-      text('•', M + 2, y, bold, 11, BLUE);
+      if (s.checkboxes) page.drawRectangle({ x: M, y: y - 1, width: 8, height: 8, borderColor: BLUE, borderWidth: 1 });
+      else text('•', M + 2, y, bold, 11, BLUE);
       para(item, font, 11, INK, 14);
       space(3);
     }
@@ -116,7 +117,7 @@ export async function buildReportPdf({ report, firstName, date = new Date(), log
   /* Disclaimer footer on every page */
   for (const p of doc.getPages()) {
     let fy = M - 8;
-    for (const line of wrap(DISCLAIMER, font, 8, W - 2 * M).reverse()) {
+    for (const line of wrap(safe(font, report.disclaimer ?? DISCLAIMER), font, 8, W - 2 * M).reverse()) {
       p.drawText(line, { x: M, y: fy, font, size: 8, color: SLATE });
       fy += 11;
     }

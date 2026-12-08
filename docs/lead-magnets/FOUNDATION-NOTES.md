@@ -22,6 +22,19 @@ thank-you copy and adds `flag:handoff-broker` (no separate form).
 Tiers `buyer-ready | close | build-value`; `flag:timeline-12mo|1-3yr|3yr-plus|unsure`, and 12mo is
 always `priority:hot`. Cross-links both ways with 09. The rendering mirrors 01 (score dial + pillar bars).
 
+**Built:** 08 `buyers-checklist` at `/buyers-checklist` (noindex, unlinked), the first **gated guide**:
+MagnetLanding + `LeadCaptureForm` used alone (no ToolShell, no ResultsGate), then an interactive
+checklist whose ticks live in localStorage (`kiba-buyers-checklist`), a PDF (`checkboxes: true`
+sections, `disclaimer` override on the `Report`) and ThankYouPanel. Content and storage in
+`lib/lead-magnets/buyers-checklist.ts`. Optional stage question via LeadCaptureForm's `before` slot:
+`flag:stage-searching|evaluating|under-loi`, Under LOI = hot, else warm; tier is always `checklist`.
+**The Buyer's Kit (06 + 08):** `leadTags()` adds `lm:buyers-kit` to every `deal-stress-test` lead
+(server-side `BUNDLES` map), and 06's unlock (ResultsGate's new `onUnlock`) marks the checklist
+unlocked in that browser, so a kit lead isn't asked again. **GHL:** the checklist's email workflow
+must skip contacts already tagged `lm:buyers-kit` (there's no mailer of ours to dedupe in).
+**REVIEW for Michael:** every item's `why` line, the three section intros, `CHECKLIST_DISCLAIMER`
+and the thank-you note were drafted by Claude; the item titles are the handoff's draft.
+
 **Shipped so far:** 02 `dscr-borrowing-power`, built INTO the existing `/dscr-calculator` page (no
 MagnetLanding/ToolShell: the page fires `lm_view`/`lm_start`/`lm_complete` itself). Tiers:
 `strong | in-range | below | under-1 | no-debt`; flag `over-leveraged`.
