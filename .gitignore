@@ -37,3 +37,6 @@ __pycache__/
 
 # scripts/test-fill-pdf.ts output
 /scripts/out/
+
+# Team testing guides (local only)
+/testing/
