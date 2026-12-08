@@ -135,7 +135,7 @@ export const es: GuideContent = {
     heading: 'Reciba la guía completa',
     body: 'Los siete capítulos, la lista de documentos y un PDF para guardar. Gratis.',
     submit: 'Obtener la guía gratuita',
-    phoneHint: '¿Ya está considerando un negocio? Déjenos su número y Michael puede orientarle.',
+    phoneHint: '¿Ya está considerando un negocio? Déjenos su número y Jesus puede orientarle.',
     lookingLegend: '¿Está considerando algún negocio para comprar?',
     looking: { specific: 'Sí, un negocio en particular', searching: 'Todavía buscando', learning: 'Solo me estoy informando' }
   },
@@ -143,7 +143,7 @@ export const es: GuideContent = {
     eyebrow: 'Su guía',
     pdfButton: 'Descargar la guía (PDF)',
     note: 'Comprar un negocio aquí teniendo green card es muy posible. Lo que suele retrasar a las personas es un historial de documentos o un expediente de crédito que no estaba listo cuando el prestamista lo pidió. Si está considerando un negocio, hablemos antes de que firme cualquier cosa.',
-    bookLabel: 'Hablar de su compra con Michael',
+    bookLabel: 'Hablar de su compra con Jesus',
     secondary: { label: 'Préstamos para comprar un negocio (en inglés)', href: '/capital-solutions/business-acquisition-loans' }
   },
   pdf: {

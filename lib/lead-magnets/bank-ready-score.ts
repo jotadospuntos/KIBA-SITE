@@ -224,9 +224,7 @@ export const PATHS: Record<string, string[]> = {
   shortfall: ['debt-restructuring', 'lines-of-credit']
 };
 
-/* shortcut: Payment Relief Check (handoff 03) isn't built; point MCA links at the
-   debt-restructuring page until /payment-relief-check exists. */
-export const PAYMENT_RELIEF_HREF = '/capital-solutions/debt-restructuring';
+export const PAYMENT_RELIEF_HREF = '/payment-relief-check';
 
 export type BankReadyAnswers = Record<string, string | string[]>;
 

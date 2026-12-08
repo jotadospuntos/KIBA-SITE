@@ -1,7 +1,8 @@
 'use client';
 
 import { CalendarDays } from 'lucide-react';
-import { MICHAEL, leadMagnetConfig } from '@/lib/lead-magnets/config';
+import { leadMagnetConfig } from '@/lib/lead-magnets/config';
+import { initialsOf } from '@/lib/testimonials';
 import { track } from '@/lib/lead-magnets/track';
 import { UI, type Lang } from '@/lib/lead-magnets/i18n';
 import { primaryBtn, quietBtn } from './ui';
@@ -38,12 +39,18 @@ export default function ThankYouPanel({
         </div>
       ) : (
         <div className="flex items-start gap-4 px-5 pt-6 sm:px-8 sm:pt-8">
-          <img src={MICHAEL.photo} alt={MICHAEL.name} width={72} height={72} className="size-[72px] shrink-0 rounded-full object-cover ring-2 ring-white/20" />
+          {t.contact.photo ? (
+            <img src={t.contact.photo} alt={t.contact.name} width={72} height={72} className="size-[72px] shrink-0 rounded-full object-cover ring-2 ring-white/20" />
+          ) : (
+            <div aria-hidden="true" className="grid size-[72px] shrink-0 place-items-center rounded-full bg-blue font-heading text-[22px] font-semibold ring-2 ring-white/20">
+              {initialsOf(t.contact.name)}
+            </div>
+          )}
           <div>
             <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-blue-soft">{t.noteFrom}</div>
             <p className="mt-2 text-[15px] leading-relaxed text-white/85">{note}</p>
             <p className="mt-2 text-[13px] text-white/60">
-              {MICHAEL.name}, {t.michaelRole}
+              {t.contact.name}, {t.contact.role}
             </p>
           </div>
         </div>

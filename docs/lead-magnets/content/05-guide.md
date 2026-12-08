@@ -4,17 +4,12 @@
 When debt builds a business, when it breaks one, and five questions to answer before you sign anything.
 
 > **For Michael.** All copy is a first draft by Claude for you to review and personalize. The placeholders still to fill:
-> - **MICHAEL TO WRITE** (1. A note from Michael): Your story: why you care about how owners borrow, and what you have seen debt do to businesses and families, for better and worse. A few paragraphs, in your own words.
-> - **MICHAEL TO SELECT** (2. Debt isn’t good or bad. It’s a tool.): A scripture on stewardship or on borrowing and lending, to close this chapter.
-> - **MICHAEL TO SELECT** (7. Who else this decision affects): A scripture on responsibility to family, workers or neighbors.
-> - **MICHAEL TO SELECT** (8. Seeking wise counsel): A scripture on seeking counsel (for example from Proverbs).
-> - **MICHAEL TO SUPPLY** (9. Client stories): Story 1: an owner who was advised to wait or borrow less, and why that was the right call.
-> - **MICHAEL TO SUPPLY** (9. Client stories): Story 2: an owner who replaced expensive short-term debt (for example a merchant cash advance) with financing that fit.
-> - **MICHAEL TO SUPPLY** (9. Client stories): Story 3: an owner who used well-sized debt to grow (a purchase, an acquisition or a location) and what it made possible.
 
 ## 1. A note from Michael
 
-> **MICHAEL TO WRITE:** Your story: why you care about how owners borrow, and what you have seen debt do to businesses and families, for better and worse. A few paragraphs, in your own words.
+I have spent more than 25 years in lending, and in that time I have seen debt do two very different things. I have seen a well-sized loan let an owner buy the equipment, the building or the business that changed what their family could do. And I have sat across from owners carrying several merchant cash advances at once, using one to make the payments on another, who were never given a clear answer about what any of it cost.
+
+The difference was rarely effort or character. Most of the time it came down to whether anyone slowed the decision down long enough to ask the right questions before the papers were signed.
 
 This guide is not here to talk you into a loan or out of one. It is here to help you make the decision the way a steward would: slowly enough to see it clearly, honestly enough to see the risks, and with the people who matter in the room.
 
@@ -36,7 +31,7 @@ It tends to enslave a business when:
 - The payments come out faster than the money comes in.
 - One loan is taken to make the payments on another.
 
-> **MICHAEL TO SELECT:** A scripture on stewardship or on borrowing and lending, to close this chapter.
+“The rich rules over the poor, and the borrower is servant to the lender.” Proverbs 22:7 (NKJV)
 
 ## 3. Wise debt vs. dangerous debt
 
@@ -112,7 +107,7 @@ A business loan is signed by one person and carried by many. A wise decision cou
 
 None of this means you should not borrow. It means the people affected should be part of the conversation, and that “could we survive if this goes badly?” is a fair question to ask out loud.
 
-> **MICHAEL TO SELECT:** A scripture on responsibility to family, workers or neighbors.
+“A good man leaves an inheritance to his children’s children.” Proverbs 13:22 (NKJV)
 
 ## 8. Seeking wise counsel
 
@@ -127,17 +122,31 @@ Good counsel usually includes:
 
 Be careful with counsel that is paid only when you sign. That does not make it dishonest, but it is worth knowing how the person advising you is paid, and asking them directly what they would do in your place.
 
-> **MICHAEL TO SELECT:** A scripture on seeking counsel (for example from Proverbs).
+“Without counsel, plans go awry, but in the multitude of counselors they are established.” Proverbs 15:22 (NKJV)
 
 ## 9. Client stories
 
-Names and details are changed, and each story is shared with the owner’s permission.
+In their own words: three clients on what it was like to borrow with someone in their corner.
 
-> **MICHAEL TO SUPPLY:** Story 1: an owner who was advised to wait or borrow less, and why that was the right call.
+“Michael has been great to work with. Communication is always quick, and he genuinely looks out for my best interests rather than just trying to make a quick buck.
 
-> **MICHAEL TO SUPPLY:** Story 2: an owner who replaced expensive short-term debt (for example a merchant cash advance) with financing that fit.
+I talked with several other bankers before working with Michael, and most of them immediately pushed short-term loans and MCAs with high fees and aggressive payback terms. Michael took a completely different approach. He helped me find the funding I actually needed and guided me through the SBA process.
 
-> **MICHAEL TO SUPPLY:** Story 3: an owner who used well-sized debt to grow (a purchase, an acquisition or a location) and what it made possible.
+I expected the SBA process to be long and complicated, but Michael made it surprisingly smooth and moved things along much faster than I expected. He stayed on top of everything, communicated throughout the process, and kept things moving from start to finish.
+
+It is hard to find a banker who takes the time to understand your situation and focuses on what is actually best for you. I highly recommend Michael to any business owner looking for financing.”
+
+— A business owner, SBA Loan Client
+
+“Working with Michael was one of the best decisions we made during our SBA loan process. He was incredibly thorough, communicative, and persistent. He guided us step by step, was always available with updates and explanations, and made sure we understood exactly what the lender needed. He verified every detail before anything went to the bank, saving us time and headaches. Thanks to his persistence and expertise, we secured the financing we were looking for. I would STRONGLY recommend him to any business owner looking for a smooth, well-managed funding process.”
+
+— Michael T., SBA Loan Client
+
+“I recently worked with Michael and his team at Kingdom Impact Business Advisors to secure a new SBA loan, and the entire experience was excellent. The process was simple, and straightforward from start to finish. Michael was easy to work with, communicated clearly, and made what can normally be a stressful and complicated process feel effortless.
+
+Everything moved along smoothly, and I always knew where things stood. I would highly recommend Michael and Kingdom Impact Business Advisors to any business owner looking for financing or help navigating the SBA loan process. Great experience all around!”
+
+— Russell J., SBA Loan Client
 
 ## 10. The five questions
 

@@ -1,6 +1,6 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import type { PDFFont, PDFPage } from 'pdf-lib';
-import { DISCLAIMER, MICHAEL, leadMagnetConfig } from './config';
+import { DISCLAIMER, leadMagnetConfig } from './config';
 import type { Report } from './lead';
 import { UI, type Lang } from './i18n';
 
@@ -172,12 +172,13 @@ export async function buildReportPdf({ report, firstName, date = new Date(), log
     if (y < M + 170) newPage();
     page.drawLine({ start: { x: M, y: y + 6 }, end: { x: W - M, y: y + 6 }, color: LINE, thickness: 1 });
     space(16);
-    page.drawImage(photo, { x: M, y: y - 56, width: 56, height: 56 });
+    if (t.contact.photo) page.drawImage(photo, { x: M, y: y - 56, width: 56, height: 56 });
     const top = y;
-    text(t.pdfTalk, M + 72, top - 12, bold, 12, NAVY);
-    text(`${MICHAEL.name}, ${t.michaelRole}`, M + 72, top - 28, font, 10, SLATE);
-    text(t.pdfBook, M + 72, top - 46, font, 10);
-    text(leadMagnetConfig.bookingUrl, M + 72, top - 59, font, 9, BLUE);
+    const tx = t.contact.photo ? M + 72 : M;
+    text(t.pdfTalk, tx, top - 12, bold, 12, NAVY);
+    text(`${t.contact.name}, ${t.contact.role}`, tx, top - 28, font, 10, SLATE);
+    text(t.pdfBook, tx, top - 46, font, 10);
+    text(leadMagnetConfig.bookingUrl, tx, top - 59, font, 9, BLUE);
     y = top - 84;
   }
   text('Kingdom Impact Business Advisors · kibadvisors.com · 251-210-8445', M, y, font, 9, SLATE);

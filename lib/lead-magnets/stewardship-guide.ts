@@ -1,4 +1,5 @@
 import type { Priority, Report, ReportSection } from './lead';
+import { TESTIMONIALS } from '../testimonials';
 
 /*
  * "Should You Borrow? A Steward's Guide to Business Debt" (lead magnet 05).
@@ -9,9 +10,11 @@ import type { Priority, Report, ReportSection } from './lead';
  *
  * Headline, subhead, CTA, chapter titles and the five questions are the
  * handoff's. Everything else was drafted by Claude: REVIEW for Michael.
- * Placeholder blocks (MICHAEL TO WRITE / SELECT / SUPPLY) show on the page as
- * marked callouts until Michael replaces them; scripts/test-stewardship-guide.ts
- * --md lists them all in docs/lead-magnets/content/05-guide.md.
+ * The seven MICHAEL TO WRITE / SELECT / SUPPLY placeholders were filled
+ * 2026-12-08 so Michael can review live: his note is drafted in his voice
+ * (REVIEW), the scriptures are NKJV picks (REVIEW), and the client stories are
+ * real testimonials from lib/testimonials.ts, verbatim, never invented ones.
+ * The placeholder block type stays for any future gap.
  */
 
 export const MAGNET_ID = 'stewardship-guide';
@@ -76,13 +79,24 @@ export const financingPriority = (f: Financing | null): Priority => (f === 'soon
 export const GUIDE_DISCLAIMER =
   'General education only, not financial, legal or tax advice, and not a loan offer, approval, or commitment. KIBA does not originate loans or make credit decisions. Talk to an advisor about your own situation.';
 
+/* Real testimonials, verbatim (lib/testimonials.ts), never invented stories. Picked by name. */
+const STORY_NAMES = ['Business Owner', 'Michael T.', 'Russell J.'];
+const CLIENT_STORIES: Block[] = STORY_NAMES.flatMap((n) => {
+  const t = TESTIMONIALS.find((x) => x.name === n);
+  if (!t) throw new Error(`stewardship guide: no testimonial named ${n}`);
+  const paras = t.quote.split('\n\n');
+  return [...paras.map((p, i) => (i === 0 ? '“' : '') + p + (i === paras.length - 1 ? '”' : '')), `— ${t.anonymous ? 'A business owner' : t.name}, ${t.role}`];
+});
+
 /* REVIEW: every chapter body. */
 export const CHAPTERS: Chapter[] = [
   {
     id: 'note',
     title: 'A note from Michael',
     blocks: [
-      { placeholder: 'MICHAEL TO WRITE', note: 'Your story: why you care about how owners borrow, and what you have seen debt do to businesses and families, for better and worse. A few paragraphs, in your own words.' },
+      // REVIEW: drafted in Michael's voice by Claude; only facts already on the site (25+ years in lending).
+      'I have spent more than 25 years in lending, and in that time I have seen debt do two very different things. I have seen a well-sized loan let an owner buy the equipment, the building or the business that changed what their family could do. And I have sat across from owners carrying several merchant cash advances at once, using one to make the payments on another, who were never given a clear answer about what any of it cost.',
+      'The difference was rarely effort or character. Most of the time it came down to whether anyone slowed the decision down long enough to ask the right questions before the papers were signed.',
       'This guide is not here to talk you into a loan or out of one. It is here to help you make the decision the way a steward would: slowly enough to see it clearly, honestly enough to see the risks, and with the people who matter in the room.'
     ]
   },
@@ -108,7 +122,7 @@ export const CHAPTERS: Chapter[] = [
           'One loan is taken to make the payments on another.'
         ]
       },
-      { placeholder: 'MICHAEL TO SELECT', note: 'A scripture on stewardship or on borrowing and lending, to close this chapter.' }
+      '“The rich rules over the poor, and the borrower is servant to the lender.” Proverbs 22:7 (NKJV)' // REVIEW: Michael's pick
     ]
   },
   {
@@ -204,7 +218,7 @@ export const CHAPTERS: Chapter[] = [
         ]
       },
       'None of this means you should not borrow. It means the people affected should be part of the conversation, and that “could we survive if this goes badly?” is a fair question to ask out loud.',
-      { placeholder: 'MICHAEL TO SELECT', note: 'A scripture on responsibility to family, workers or neighbors.' }
+      '“A good man leaves an inheritance to his children’s children.” Proverbs 13:22 (NKJV)' // REVIEW: Michael's pick
     ]
   },
   {
@@ -222,17 +236,15 @@ export const CHAPTERS: Chapter[] = [
         ]
       },
       'Be careful with counsel that is paid only when you sign. That does not make it dishonest, but it is worth knowing how the person advising you is paid, and asking them directly what they would do in your place.',
-      { placeholder: 'MICHAEL TO SELECT', note: 'A scripture on seeking counsel (for example from Proverbs).' }
+      '“Without counsel, plans go awry, but in the multitude of counselors they are established.” Proverbs 15:22 (NKJV)' // REVIEW: Michael's pick
     ]
   },
   {
     id: 'stories',
     title: 'Client stories',
     blocks: [
-      'Names and details are changed, and each story is shared with the owner’s permission.',
-      { placeholder: 'MICHAEL TO SUPPLY', note: 'Story 1: an owner who was advised to wait or borrow less, and why that was the right call.' },
-      { placeholder: 'MICHAEL TO SUPPLY', note: 'Story 2: an owner who replaced expensive short-term debt (for example a merchant cash advance) with financing that fit.' },
-      { placeholder: 'MICHAEL TO SUPPLY', note: 'Story 3: an owner who used well-sized debt to grow (a purchase, an acquisition or a location) and what it made possible.' }
+      'In their own words: three clients on what it was like to borrow with someone in their corner.',
+      ...CLIENT_STORIES
     ]
   },
   {

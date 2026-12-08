@@ -37,8 +37,10 @@ export const STAGES: Stage[] = [
     happens: 'Before any application, we look at the three things every SBA lender starts with: whether your cash flow covers the new payment, where your credit stands, and what the money is for.',
     you: 'Pull your last full year of numbers and your current debt payments, and be ready to say in a sentence or two what the loan will pay for.',
     stuck: 'Applying before the cash flow supports the payment. A decline is harder to come back from than a few months of preparation.',
-    // shortcut: add the Bank-Ready Score (/bank-ready-score) here once lead magnet 01 is merged.
-    links: [{ label: 'Check your DSCR', href: '/dscr-calculator' }]
+    links: [
+      { label: 'Take the Bank-Ready Score', href: '/bank-ready-score' },
+      { label: 'Check your DSCR', href: '/dscr-calculator' }
+    ]
   },
   {
     id: 'documents',

@@ -7,12 +7,16 @@
  * compliance wording: its Spanish version needs that review before launch.
  */
 
+import { MICHAEL } from './config';
+
 export type Lang = 'en' | 'es';
 
 export const UI = {
   en: {
     dateLocale: 'en-US',
     michaelRole: 'Founder & Principal Advisor', // verbatim from app/meet-our-team/team-data.ts
+    /* Who signs the thank-you card and the PDF. photo null = initials circle on the page, no photo in the PDF. */
+    contact: { name: MICHAEL.name, role: 'Founder & Principal Advisor', photo: MICHAEL.photo as string | null },
     stats: ['Capital Accessed', 'Years Experience', 'States Served'],
     testimonialsBadge: 'Testimonials',
     testimonialsHeading: 'Trusted through every step',
@@ -43,6 +47,8 @@ export const UI = {
   es: {
     dateLocale: 'es-US',
     michaelRole: 'Fundador y Asesor Principal',
+    // shortcut: placeholder Spanish-speaking contact (decided 2026-12-08); bookings still go to Michael's calendar until Jesus has his own.
+    contact: { name: 'Jesus Gonzalez', role: 'Asesor Junior', photo: null as string | null },
     stats: ['Capital obtenido', 'Años de experiencia', 'Estados atendidos'],
     testimonialsBadge: 'Testimonios',
     testimonialsHeading: 'Lo que dicen nuestros clientes',
@@ -54,7 +60,7 @@ export const UI = {
     email: 'Correo electrónico',
     phone: 'Teléfono',
     optional: '(opcional)',
-    phoneHint: '¿Quiere que Michael revise su caso personalmente? Déjenos su número.',
+    phoneHint: '¿Quiere que Jesus revise su caso personalmente? Déjenos su número.',
     submit: 'Recibir la guía',
     sending: 'Enviando…',
     sms:
@@ -66,12 +72,12 @@ export const UI = {
       phone: 'Escriba un número de teléfono completo, o déjelo en blanco.',
       generic: 'Algo salió mal de nuestro lado. Por favor inténtelo de nuevo.'
     },
-    noteFrom: 'Un mensaje de Michael',
-    book: 'Agendar una llamada con Michael',
+    noteFrom: 'Un mensaje de Jesus',
+    book: 'Agendar una llamada con Jesus',
     pdfPreparing: 'Preparando su PDF…',
     pdfError: 'No se pudo crear el PDF. Por favor inténtelo de nuevo.',
     pdfPreparedFor: 'Preparado para',
     pdfTalk: '¿Quiere conversarlo?',
-    pdfBook: 'Agende una llamada con Michael:'
+    pdfBook: 'Agende una llamada con Jesus:'
   }
 } satisfies Record<Lang, unknown>;
