@@ -53,6 +53,11 @@ Michael block, for one-page sheets), and per section `chapter` (big title), `pag
 taller than ~6 viewports and the default 15% never became visible: returning (already unlocked)
 visitors saw a blank section (reproduced on 04; 07 and 08 use the same wrapper). Fixed for all of them.
 
+**Built:** 03 `payment-relief-check` on MagnetLanding + ToolShell (two `custom` questions:
+revenue, then repeatable debt rows). Tiers `manageable | heavy | critical` (the severity), always
+`priority:hot`, flag `mca`. Note carries each debt row as `debt_<n>`. Shared components gained
+optional label props for it: ResultsGate `unlockLabel` / `phoneHint`, ThankYouPanel `bookLabel`.
+
 **Shipped so far:** 02 `dscr-borrowing-power`, built INTO the existing `/dscr-calculator` page (no
 MagnetLanding/ToolShell: the page fires `lm_view`/`lm_start`/`lm_complete` itself). Tiers:
 `strong | in-range | below | under-1 | no-debt`; flag `over-leveraged`.

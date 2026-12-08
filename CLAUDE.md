@@ -808,6 +808,14 @@ exist before launch. The MCA callout links to `/capital-solutions/debt-restructu
 `/payment-relief-check` (03) exists (`PAYMENT_RELIEF_HREF`). The hero borrows a photo until a
 report mockup exists.
 
+**Built: `payment-relief-check` (03)** at `/payment-relief-check`, **noindex and unlinked until launch**.
+Math in `lib/lead-magnets/payment-relief.ts` (checked by `npx tsx scripts/test-payment-relief.ts`),
+constants in `leadMagnetConfig.paymentRelief`. **Decided by the human:** daily x22 / weekly x4 (the
+site's MCA figures, not the handoff's 21.67/4.33); the 10% / 20% severity bands show on the free
+teaser; light inline debt rows (not the debt-schedule dialog) and a link to `/debt-schedule` instead
+of producing its PDF; 11% / 10 yr stays CONFIRM. Tier = severity (`tier:critical`), always
+`priority:hot` + `flag:mca`. The caveat (`CAVEAT`) must stay with every comparison, web and PDF.
+
 ## `/admin` + the database (steps 1–2 of 4 built)
 
 A staff dashboard on a real database. Built in steps: (1) **foundation** — database, login,
@@ -1380,7 +1388,7 @@ Until the launch this repo served only `go.kibadvisors.com`, and the WordPress s
 - **Indexing is per page.** Indexed and listed in `app/sitemap.ts`: `/`, `/about-us`,
   `/meet-our-team`, `/capital-solutions` + the six programs, `/blog` + posts, `/contact-us`,
   `/referral-partners`, `/dscr-calculator`, both legal pages. **Still `noindex`**, and absent from the sitemap: `/thank-you`,
-  `/ty-cal`, `/book-rr`, `/business-acquisitions`, `/debt-schedule`, `/tax-returns`, `/funding-application` (+ `/next-steps`), `/bank-ready-score`, `/deal-stress-test`, `/can-a-buyer-finance-your-business`, `/exit-readiness`, `/buyers-checklist`, `/sba-roadmap`, `/stewardship-guide` and both green card guides (until launch), `/partners/*`, `/advisors/*`
+  `/ty-cal`, `/book-rr`, `/business-acquisitions`, `/debt-schedule`, `/tax-returns`, `/funding-application` (+ `/next-steps`), `/bank-ready-score`, `/payment-relief-check`, `/deal-stress-test`, `/can-a-buyer-finance-your-business`, `/exit-readiness`, `/buyers-checklist`, `/sba-roadmap`, `/stewardship-guide` and both green card guides (until launch), `/partners/*`, `/advisors/*`
   and `/v2`. Those are booking-flow, campaign or partner-specific pages. Add a new page to
   both places or neither.
 - **DNS is Cloudflare; email is Google Workspace MX on the same zone.** Only the apex and `www`
