@@ -309,8 +309,9 @@ export default function SellerFinanceabilityPage() {
               note: broker
                 ? 'Thanks for checking your business. We’ll be in touch to introduce you to a business broker we trust, someone who prices deals a buyer can actually finance.'
                 : 'A price only holds if a buyer can get it financed. On a short call I’ll walk through your numbers and show you what lenders will look at, before a buyer’s lender does.',
-              // shortcut: for 1-3yr / curious sellers, point this at the Exit Readiness Scorecard (/exit-readiness, handoff 10) once it exists.
-              secondary: { label: 'How buyers finance a business', href: '/capital-solutions/business-acquisition-loans' }
+              secondary: timeline === '12mo'
+                ? { label: 'How buyers finance a business', href: '/capital-solutions/business-acquisition-loans' }
+                : { label: 'Get your Exit Readiness Score', href: '/exit-readiness' }
             }}
           />
         );

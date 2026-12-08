@@ -17,6 +17,11 @@ on MagnetLanding + ToolShell. **The acquisition math is shared:** `lib/lead-magn
 (hot / warm / nurture), plus `flag:declining`. `sellerCTA: 'partner-broker'` switches the unlock and
 thank-you copy and adds `flag:handoff-broker` (no separate form).
 
+**Built:** 10 `exit-readiness` at `/exit-readiness` (noindex, unlinked), on MagnetLanding + ToolShell:
+15 `single` questions whose option value is the index (0 = best, 4 points) plus a timeline question.
+Tiers `buyer-ready | close | build-value`; `flag:timeline-12mo|1-3yr|3yr-plus|unsure`, and 12mo is
+always `priority:hot`. Cross-links both ways with 09. The rendering mirrors 01 (score dial + pillar bars).
+
 **Shipped so far:** 02 `dscr-borrowing-power`, built INTO the existing `/dscr-calculator` page (no
 MagnetLanding/ToolShell: the page fires `lm_view`/`lm_start`/`lm_complete` itself). Tiers:
 `strong | in-range | below | under-1 | no-debt`; flag `over-leveraged`.

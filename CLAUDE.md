@@ -736,8 +736,19 @@ unlinked until launch**. Shares the price solver with 06 (`lib/lead-magnets/pric
 **Decided by the human:** the verdict (Within / Slightly above / Above financeable range) shows on the
 FREE teaser, the $ range is gated; `sellerCTA = michael-call`; seller notes are one of four
 gap-closers, not the lead. Range = `maxPrice` at `sellerRangeLowDSCR` (1.35x) to 1.25x for a config
-buyer; "slightly above" = within `sellerSlightlyAbovePct` (10%), both CONFIRM. When
-`/exit-readiness` (10) exists, point the thank-you secondary CTA there for 1–3yr / curious sellers.
+buyer; "slightly above" = within `sellerSlightlyAbovePct` (10%), both CONFIRM. Its thank-you
+secondary CTA points 1–3yr / curious sellers at `/exit-readiness` (12-month sellers keep the
+acquisition-loans link).
+
+**Built: `exit-readiness` (10)** at `/exit-readiness`, **noindex and unlinked until launch**. 15
+questions (5 pillars × 3, each 0–4, normalized to 100) plus an unscored timeline question; all data in
+`lib/lead-magnets/exit-readiness.ts` (`npx tsx scripts/test-exit-readiness.ts`). Score, tier and the
+five pillar bars are the free teaser; the top 3 moves (lowest-scoring ≤2, ties by pillar order) and
+pillar explanations are gated. **Decided by the human:** the timeline question is asked and tagged
+`flag:timeline-12mo|1-3yr|3yr-plus|unsure`; within 12 months → `priority:hot`, otherwise buyer-ready
+→ warm, the rest → nurture. **Every answer option, move and pillar explanation is drafted and marked
+REVIEW for Michael**, as are the concentration % bands. Six monthly emails are drafted (not wired)
+in `docs/lead-magnets/content/10-emails.md`.
 
 ## `/admin` + the database (steps 1–2 of 4 built)
 
@@ -1311,7 +1322,7 @@ Until the launch this repo served only `go.kibadvisors.com`, and the WordPress s
 - **Indexing is per page.** Indexed and listed in `app/sitemap.ts`: `/`, `/about-us`,
   `/meet-our-team`, `/capital-solutions` + the six programs, `/blog` + posts, `/contact-us`,
   `/referral-partners`, `/dscr-calculator`, both legal pages. **Still `noindex`**, and absent from the sitemap: `/thank-you`,
-  `/ty-cal`, `/book-rr`, `/business-acquisitions`, `/debt-schedule`, `/tax-returns`, `/funding-application` (+ `/next-steps`), `/deal-stress-test` (until launch), `/partners/*`, `/advisors/*`
+  `/ty-cal`, `/book-rr`, `/business-acquisitions`, `/debt-schedule`, `/tax-returns`, `/funding-application` (+ `/next-steps`), `/deal-stress-test`, `/can-a-buyer-finance-your-business` and `/exit-readiness` (until launch), `/partners/*`, `/advisors/*`
   and `/v2`. Those are booking-flow, campaign or partner-specific pages. Add a new page to
   both places or neither.
 - **DNS is Cloudflare; email is Google Workspace MX on the same zone.** Only the apex and `www`
