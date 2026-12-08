@@ -21,16 +21,18 @@ export const leadMagnetConfig = {
     /* /dscr-calculator deliberately shows NO thresholds (decided by the
        business). A magnet that displays these needs the human's sign-off. */
     targetLenderDSCR: 1.25, // CONFIRM — what lenders commonly look for
-    strongDSCR: 1.5 // CONFIRM
+    strongDSCR: 1.5, // CONFIRM
+    sellerRangeLowDSCR: 1.35 // CONFIRM — conservative end of the seller's financeable range (handoff 09)
   },
   acquisition: {
     defaultDownPaymentPct: 0.1, // VERIFY current SBA equity-injection rules
     defaultFeesPct: 0.03, // CONFIRM — closing + guaranty fee estimate
     defaultBuyerSalary: 80000, // CONFIRM
     sellerNoteRate: 0.06, // CONFIRM — default for a seller note that isn't on standby
-    sellerNoteYears: 10 // CONFIRM
+    sellerNoteYears: 10, // CONFIRM
+    sellerSlightlyAbovePct: 0.1 // CONFIRM — asking up to 10% over the range reads "slightly above" (handoff 09)
   },
-  sellerCTA: 'michael-call' as 'michael-call' | 'partner-broker', // TBD by KIBA (handoffs 09, 10)
+  sellerCTA: 'michael-call' as 'michael-call' | 'partner-broker', // decided 2026-12-08: michael-call (handoffs 09, 10)
   /* Michael's personal GHL calendar (the homepage's). CONFIRM: the round-robin
      page /book-rr is the alternative if leads should reach whoever is free. */
   bookingUrl: 'https://api.leadconnectorhq.com/widget/booking/hNVlyN1rtNcxpWkSshP8',

@@ -10,6 +10,13 @@ Its full view holds interactive sliders, which exposed a ResultsGate bug (fixed)
 inert blurred-preview div for the unlocked report, so the report stayed `inert` (unclickable and
 hidden from screen readers). The two divs are keyed now.
 
+**Built:** 09 `seller-financeability` at `/can-a-buyer-finance-your-business` (noindex, unlinked),
+on MagnetLanding + ToolShell. **The acquisition math is shared:** `lib/lead-magnets/price-solver.ts`
+(`pmt`, `financeDeal`, `maxPrice`) is used by 06 and 09; tested by both scripts. Tiers
+`within | slightly-above | above | range-only`; timeline goes out as `flag:timeline-12mo|1-3yr|curious`
+(hot / warm / nurture), plus `flag:declining`. `sellerCTA: 'partner-broker'` switches the unlock and
+thank-you copy and adds `flag:handoff-broker` (no separate form).
+
 **Shipped so far:** 02 `dscr-borrowing-power`, built INTO the existing `/dscr-calculator` page (no
 MagnetLanding/ToolShell: the page fires `lm_view`/`lm_start`/`lm_complete` itself). Tiers:
 `strong | in-range | below | under-1 | no-debt`; flag `over-leveraged`.

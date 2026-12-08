@@ -730,6 +730,15 @@ Tier = verdict (`tier:pencils|tight|no-cashflow`, the handoff's `verdict:` tag),
 result: they don't change what was submitted or the PDF. Links to the Buyer's Checklist (08) and
 green-card guide (07) wait until those exist.
 
+**Built: `seller-financeability` (09)** at `/can-a-buyer-finance-your-business`, **noindex and
+unlinked until launch**. Shares the price solver with 06 (`lib/lead-magnets/price-solver.ts`); math in
+`lib/lead-magnets/seller-financeability.ts` (`npx tsx scripts/test-seller-financeability.ts`).
+**Decided by the human:** the verdict (Within / Slightly above / Above financeable range) shows on the
+FREE teaser, the $ range is gated; `sellerCTA = michael-call`; seller notes are one of four
+gap-closers, not the lead. Range = `maxPrice` at `sellerRangeLowDSCR` (1.35x) to 1.25x for a config
+buyer; "slightly above" = within `sellerSlightlyAbovePct` (10%), both CONFIRM. When
+`/exit-readiness` (10) exists, point the thank-you secondary CTA there for 1–3yr / curious sellers.
+
 ## `/admin` + the database (steps 1–2 of 4 built)
 
 A staff dashboard on a real database. Built in steps: (1) **foundation** — database, login,
