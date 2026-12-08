@@ -719,6 +719,17 @@ browser. `/lead-magnets/demo` is a noindex test page; delete it when the first m
 
 **Shipped: `dscr-borrowing-power` (02)** on `/dscr-calculator` — see that section.
 
+**Built: `deal-stress-test` (06)** at `/deal-stress-test`, **noindex and unlinked until launch** (then
+link it from `/business-acquisitions` and the acquisition-loans program page; both decided by the
+human, and `/business-acquisitions` stays noindex). Math in `lib/lead-magnets/deal-stress-test.ts`
+(checked by `npx tsx scripts/test-deal-stress-test.ts`). **Decided by the human:** the 1.25x / 1.5x
+verdict (Pencils / Tight / Doesn't cash-flow) shows on the FREE teaser here, unlike
+`/dscr-calculator`; seller-note default 6% / 10 yr (`acquisition.sellerNoteRate/Years`, CONFIRM).
+Tier = verdict (`tier:pencils|tight|no-cashflow`, the handoff's `verdict:` tag), always
+`priority:hot`; the LOI-stage answer goes in the note. The levers are a what-if on top of the
+result: they don't change what was submitted or the PDF. Links to the Buyer's Checklist (08) and
+green-card guide (07) wait until those exist.
+
 ## `/admin` + the database (steps 1–2 of 4 built)
 
 A staff dashboard on a real database. Built in steps: (1) **foundation** — database, login,
@@ -1291,7 +1302,7 @@ Until the launch this repo served only `go.kibadvisors.com`, and the WordPress s
 - **Indexing is per page.** Indexed and listed in `app/sitemap.ts`: `/`, `/about-us`,
   `/meet-our-team`, `/capital-solutions` + the six programs, `/blog` + posts, `/contact-us`,
   `/referral-partners`, `/dscr-calculator`, both legal pages. **Still `noindex`**, and absent from the sitemap: `/thank-you`,
-  `/ty-cal`, `/book-rr`, `/business-acquisitions`, `/debt-schedule`, `/tax-returns`, `/funding-application` (+ `/next-steps`), `/partners/*`, `/advisors/*`
+  `/ty-cal`, `/book-rr`, `/business-acquisitions`, `/debt-schedule`, `/tax-returns`, `/funding-application` (+ `/next-steps`), `/deal-stress-test` (until launch), `/partners/*`, `/advisors/*`
   and `/v2`. Those are booking-flow, campaign or partner-specific pages. Add a new page to
   both places or neither.
 - **DNS is Cloudflare; email is Google Workspace MX on the same zone.** Only the apex and `www`

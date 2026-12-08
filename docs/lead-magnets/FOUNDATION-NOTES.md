@@ -4,6 +4,12 @@ Read this instead of re-discovering. Built on branch `lead-magnets`. The demo th
 to end is **`/lead-magnets/demo`** (`app/lead-magnets/demo/DemoPage.tsx`, noindex, unlinked). Copy its
 shape for a new magnet, and delete it once the first magnet built on MagnetLanding + ToolShell ships.
 
+**Built:** 06 `deal-stress-test` on MagnetLanding + ToolShell (one `single` question, then three
+`custom` steps that each store an object). Tiers `pencils | tight | no-cashflow`, always `priority:hot`.
+Its full view holds interactive sliders, which exposed a ResultsGate bug (fixed): React reused the
+inert blurred-preview div for the unlocked report, so the report stayed `inert` (unclickable and
+hidden from screen readers). The two divs are keyed now.
+
 **Shipped so far:** 02 `dscr-borrowing-power`, built INTO the existing `/dscr-calculator` page (no
 MagnetLanding/ToolShell: the page fires `lm_view`/`lm_start`/`lm_complete` itself). Tiers:
 `strong | in-range | below | under-1 | no-debt`; flag `over-leveraged`.

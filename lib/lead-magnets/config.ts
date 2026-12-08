@@ -26,7 +26,9 @@ export const leadMagnetConfig = {
   acquisition: {
     defaultDownPaymentPct: 0.1, // VERIFY current SBA equity-injection rules
     defaultFeesPct: 0.03, // CONFIRM — closing + guaranty fee estimate
-    defaultBuyerSalary: 80000 // CONFIRM
+    defaultBuyerSalary: 80000, // CONFIRM
+    sellerNoteRate: 0.06, // CONFIRM — default for a seller note that isn't on standby
+    sellerNoteYears: 10 // CONFIRM
   },
   sellerCTA: 'michael-call' as 'michael-call' | 'partner-broker', // TBD by KIBA (handoffs 09, 10)
   /* Michael's personal GHL calendar (the homepage's). CONFIRM: the round-robin

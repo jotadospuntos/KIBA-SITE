@@ -49,13 +49,17 @@ export default function ResultsGate({
   teaser,
   full,
   report,
-  thankYou
+  thankYou,
+  unlockLabel = UNLOCK_COPY.button,
+  phoneHint
 }: {
   result: LeadResult;
   teaser: ReactNode;
   full: ReactNode;
   report: Report;
-  thankYou: { note: string; secondary?: { label: string; href: string } };
+  thankYou: { note: string; secondary?: { label: string; href: string }; bookLabel?: string };
+  unlockLabel?: string;
+  phoneHint?: string;
 }) {
   const [lead, setLead] = useState<Lead | null>(null);
   const [pdfState, setPdfState] = useState<'idle' | 'working' | 'error'>('idle');
@@ -89,7 +93,8 @@ export default function ResultsGate({
 
       {lead ? (
         <>
-          <div ref={fullRef} tabIndex={-1} className={`${card} scroll-mt-28 outline-none`}>{full}</div>
+          {/* Keyed so React never reuses the inert preview div for this one. */}
+          <div key="full" ref={fullRef} tabIndex={-1} className={`${card} scroll-mt-28 outline-none`}>{full}</div>
           <div className="flex flex-wrap items-center gap-3">
             <button type="button" className={primaryBtn} onClick={onDownload} disabled={pdfState === 'working'}>
               <Download className="size-4" aria-hidden="true" />
@@ -107,7 +112,7 @@ export default function ResultsGate({
         <>
           {/* Decorative preview of what unlocks. Inert + hidden from assistive
               tech: the real content arrives after the form. */}
-          <div className="relative max-h-64 overflow-hidden rounded-[20px]" aria-hidden="true" ref={(el) => el?.setAttribute('inert', '')}>
+          <div key="preview" className="relative max-h-64 overflow-hidden rounded-[20px]" aria-hidden="true" ref={(el) => el?.setAttribute('inert', '')}>
             <div className={`${card} pointer-events-none select-none blur-[6px]`}>{full}</div>
             <div className="absolute inset-0 bg-gradient-to-b from-white/0 via-white/40 to-white" />
           </div>
@@ -117,7 +122,7 @@ export default function ResultsGate({
               <h3 className="m-0! font-heading text-[20px]! font-semibold text-ink">{UNLOCK_COPY.heading}</h3>
             </div>
             <p className="mb-5 text-[15px] leading-relaxed text-slate">{UNLOCK_COPY.body}</p>
-            <LeadCaptureForm result={result} submitLabel={UNLOCK_COPY.button} onSuccess={setLead} />
+            <LeadCaptureForm result={result} submitLabel={unlockLabel} phoneHint={phoneHint} onSuccess={setLead} />
           </div>
         </>
       )}
