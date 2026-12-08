@@ -17,6 +17,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Download, Lock } from 'lucide-react';
 import type { Lead, Report } from '@/lib/lead-magnets/lead';
 import { track } from '@/lib/lead-magnets/track';
+import type { Lang } from '@/lib/lead-magnets/i18n';
 import Disclaimer from './Disclaimer';
 import LeadCaptureForm from './LeadCaptureForm';
 import type { LeadResult } from './LeadCaptureForm';
@@ -29,13 +30,13 @@ const UNLOCK_COPY = {
   button: 'Unlock my full report'
 };
 
-export async function downloadPdf(report: Report, firstName: string) {
+export async function downloadPdf(report: Report, firstName: string, lang: Lang = 'en') {
   const [{ buildReportPdf }, logo, photo] = await Promise.all([
     import('@/lib/lead-magnets/report-pdf'),
     fetch('/img/kiba-logo.png').then((r) => r.arrayBuffer()),
     fetch('/advisors/img/michael-sylkatis.jpg').then((r) => r.arrayBuffer())
   ]);
-  const bytes = await buildReportPdf({ report, firstName, logoPng: new Uint8Array(logo), photoJpg: new Uint8Array(photo) });
+  const bytes = await buildReportPdf({ report, firstName, logoPng: new Uint8Array(logo), photoJpg: new Uint8Array(photo), lang });
   const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
   const a = document.createElement('a');
   a.href = url;

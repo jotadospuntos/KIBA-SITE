@@ -2,6 +2,7 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import type { PDFFont, PDFPage } from 'pdf-lib';
 import { DISCLAIMER, MICHAEL, leadMagnetConfig } from './config';
 import type { Report } from './lead';
+import { UI, type Lang } from './i18n';
 
 /*
  * The branded lead-magnet report, built with pdf-lib (already a dependency for
@@ -29,9 +30,11 @@ export type ReportPdfInput = {
   date?: Date;
   logoPng: Uint8Array; // public/img/kiba-logo.png (white, sits on the navy band)
   photoJpg: Uint8Array; // Michael's headshot
+  lang?: Lang;
 };
 
-export async function buildReportPdf({ report, firstName, date = new Date(), logoPng, photoJpg }: ReportPdfInput) {
+export async function buildReportPdf({ report, firstName, date = new Date(), logoPng, photoJpg, lang = 'en' }: ReportPdfInput) {
+  const t = UI[lang];
   const doc = await PDFDocument.create();
   doc.setTitle(`${report.magnetName} — ${firstName}`);
   doc.setAuthor('Kingdom Impact Business Advisors');
@@ -66,19 +69,22 @@ export async function buildReportPdf({ report, firstName, date = new Date(), log
   };
 
   newPage();
-  text(`Prepared for ${firstName}`, M, y, font, 10, SLATE);
-  const when = date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-  text(when, W - M - font.widthOfTextAtSize(when, 10), y, font, 10, SLATE);
+  text(`${t.pdfPreparedFor} ${firstName}`, M, y, font, 10, SLATE);
+  const when = date.toLocaleDateString(t.dateLocale, { year: 'numeric', month: 'long', day: 'numeric' });
+  text(when, W - M - font.widthOfTextAtSize(safe(font, when), 10), y, font, 10, SLATE);
   space(34);
   para(report.headline, bold, 22, NAVY);
   space(4);
   para(report.summary, font, 11.5);
 
   for (const s of report.sections) {
-    space(16);
-    if (y < M + 120) newPage();
-    para(s.heading.toUpperCase(), bold, 10, BLUE);
-    space(2);
+    /* An empty heading continues the previous section (a guide's next paragraph). */
+    space(s.heading ? 16 : 6);
+    if (s.heading) {
+      if (y < M + 120) newPage();
+      para(s.heading.toUpperCase(), bold, 10, BLUE);
+      space(2);
+    }
     if (s.body) para(s.body, font, 11);
     for (const b of s.bars ?? []) {
       if (y < M + 50) newPage();
@@ -107,9 +113,9 @@ export async function buildReportPdf({ report, firstName, date = new Date(), log
   space(16);
   page.drawImage(photo, { x: M, y: y - 56, width: 56, height: 56 });
   const top = y;
-  text('Want to talk it through?', M + 72, top - 12, bold, 12, NAVY);
-  text(`${MICHAEL.name}, ${MICHAEL.role}`, M + 72, top - 28, font, 10, SLATE);
-  text('Book a call with Michael:', M + 72, top - 46, font, 10);
+  text(t.pdfTalk, M + 72, top - 12, bold, 12, NAVY);
+  text(`${MICHAEL.name}, ${t.michaelRole}`, M + 72, top - 28, font, 10, SLATE);
+  text(t.pdfBook, M + 72, top - 46, font, 10);
   text(leadMagnetConfig.bookingUrl, M + 72, top - 59, font, 9, BLUE);
   y = top - 84;
   text('Kingdom Impact Business Advisors · kibadvisors.com · 251-210-8445', M, y, font, 9, SLATE);

@@ -770,6 +770,20 @@ for Michael (the FAQ-based items are marked). The "SBA in 5 Days" course is draf
 `docs/lead-magnets/content/04-emails.md`, to be wired as a GHL workflow on `lm:sba-roadmap`. Stage 1
 should link the Bank-Ready Score once 01 merges.
 
+**Built: `green-card-acquisition-guide` (07)** at `/green-card-acquisition-guide` and
+`/es/guia-compra-negocio-residentes`, **noindex and unlinked until launch**, with hreflang between them.
+The site's first i18n: copy in `lib/lead-magnets/green-card-guide/<lang>.ts`, the shared components'
+words in `lib/lead-magnets/i18n.ts` (each shared component takes `lang`, default `en`, so other
+magnets are unchanged). **Adding a language is content only:** a `<lang>.ts` with its `path`, its
+entry in `GUIDES` and in `UI`. Non-English guides are served by `app/[lang]/[slug]` from those paths
+(`dynamicParams = false`; static folders win over it). `lang` goes on the magnet's own sections, not
+`<html>`: the nav, footer and testimonials stay English (testimonials are verbatim). Tags:
+`flag:lang-en|es`, `flag:looking-specific|searching|learning` (specific = hot, else warm), tier
+`guide`. **All copy is REVIEW for Michael; every Spanish string (incl. the SMS consent) needs a native
+speaker; the `VERIFY` list is in the index file** and in `docs/lead-magnets/content/07-guide-*.md`,
+which are generated: `npx tsx scripts/test-green-card-guide.ts --md`. Open: the Spanish-speaking
+contact (bookings go to Michael until named).
+
 ## `/admin` + the database (steps 1–2 of 4 built)
 
 A staff dashboard on a real database. Built in steps: (1) **foundation** — database, login,
@@ -1342,7 +1356,7 @@ Until the launch this repo served only `go.kibadvisors.com`, and the WordPress s
 - **Indexing is per page.** Indexed and listed in `app/sitemap.ts`: `/`, `/about-us`,
   `/meet-our-team`, `/capital-solutions` + the six programs, `/blog` + posts, `/contact-us`,
   `/referral-partners`, `/dscr-calculator`, both legal pages. **Still `noindex`**, and absent from the sitemap: `/thank-you`,
-  `/ty-cal`, `/book-rr`, `/business-acquisitions`, `/debt-schedule`, `/tax-returns`, `/funding-application` (+ `/next-steps`), `/deal-stress-test`, `/can-a-buyer-finance-your-business`, `/exit-readiness`, `/buyers-checklist` and `/sba-roadmap` (until launch), `/partners/*`, `/advisors/*`
+  `/ty-cal`, `/book-rr`, `/business-acquisitions`, `/debt-schedule`, `/tax-returns`, `/funding-application` (+ `/next-steps`), `/deal-stress-test`, `/can-a-buyer-finance-your-business`, `/exit-readiness`, `/buyers-checklist`, `/sba-roadmap` and both green card guides (until launch), `/partners/*`, `/advisors/*`
   and `/v2`. Those are booking-flow, campaign or partner-specific pages. Add a new page to
   both places or neither.
 - **DNS is Cloudflare; email is Google Workspace MX on the same zone.** Only the apex and `www`
