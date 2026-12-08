@@ -759,6 +759,17 @@ lead is also tagged `lm:buyers-kit` (server-side, `leadTags`), and 06's unlock o
 the same browser without a second form. GHL's checklist email workflow must skip `lm:buyers-kit`
 contacts so nobody is emailed twice.
 
+**Built: `sba-roadmap` (04)** at `/sba-roadmap`, **noindex and unlinked until launch**. A gated guide
+built like 08: stages 1–2 of the seven-stage roadmap are open, the form (optional "When are you hoping
+to apply?", `flag:apply-0-3mo|3-6mo|6mo-plus`, 0–3 months = hot, else warm; tier always `roadmap`)
+unlocks the full roadmap (vertical on phones, a row of seven on desktop), the 7 delays, a 16-item
+document checklist saved in localStorage (`kiba-sba-roadmap`) and two PDFs. **The roadmap PDF must stay
+one page**; `scripts/test-lead-magnets.ts` asserts it. Content in `lib/lead-magnets/sba-roadmap.ts`:
+every duration is **CONFIRM**, the SBA-specific documents are **VERIFY**, all other copy is **REVIEW**
+for Michael (the FAQ-based items are marked). The "SBA in 5 Days" course is drafted in
+`docs/lead-magnets/content/04-emails.md`, to be wired as a GHL workflow on `lm:sba-roadmap`. Stage 1
+should link the Bank-Ready Score once 01 merges.
+
 ## `/admin` + the database (steps 1–2 of 4 built)
 
 A staff dashboard on a real database. Built in steps: (1) **foundation** — database, login,
@@ -1331,7 +1342,7 @@ Until the launch this repo served only `go.kibadvisors.com`, and the WordPress s
 - **Indexing is per page.** Indexed and listed in `app/sitemap.ts`: `/`, `/about-us`,
   `/meet-our-team`, `/capital-solutions` + the six programs, `/blog` + posts, `/contact-us`,
   `/referral-partners`, `/dscr-calculator`, both legal pages. **Still `noindex`**, and absent from the sitemap: `/thank-you`,
-  `/ty-cal`, `/book-rr`, `/business-acquisitions`, `/debt-schedule`, `/tax-returns`, `/funding-application` (+ `/next-steps`), `/deal-stress-test`, `/can-a-buyer-finance-your-business`, `/exit-readiness` and `/buyers-checklist` (until launch), `/partners/*`, `/advisors/*`
+  `/ty-cal`, `/book-rr`, `/business-acquisitions`, `/debt-schedule`, `/tax-returns`, `/funding-application` (+ `/next-steps`), `/deal-stress-test`, `/can-a-buyer-finance-your-business`, `/exit-readiness`, `/buyers-checklist` and `/sba-roadmap` (until launch), `/partners/*`, `/advisors/*`
   and `/v2`. Those are booking-flow, campaign or partner-specific pages. Add a new page to
   both places or neither.
 - **DNS is Cloudflare; email is Google Workspace MX on the same zone.** Only the apex and `www`

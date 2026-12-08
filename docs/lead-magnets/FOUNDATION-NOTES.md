@@ -35,6 +35,11 @@ must skip contacts already tagged `lm:buyers-kit` (there's no mailer of ours to 
 **REVIEW for Michael:** every item's `why` line, the three section intros, `CHECKLIST_DISCLAIMER`
 and the thank-you note were drafted by Claude; the item titles are the handoff's draft.
 
+**Built:** 04 `sba-roadmap` at `/sba-roadmap` (noindex, unlinked), the second gated guide, same
+shape as 08 (LeadCaptureForm alone with a `before` question, localStorage ticks, ThankYouPanel) plus a
+free preview of the first `FREE_STAGES` stages above the form. Two PDFs from one `Report` builder each;
+the roadmap one is asserted to be one page. Tier `roadmap`; `flag:apply-0-3mo` = hot.
+
 **Shipped so far:** 02 `dscr-borrowing-power`, built INTO the existing `/dscr-calculator` page (no
 MagnetLanding/ToolShell: the page fires `lm_view`/`lm_start`/`lm_complete` itself). Tiers:
 `strong | in-range | below | under-1 | no-debt`; flag `over-leveraged`.
