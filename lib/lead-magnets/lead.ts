@@ -79,6 +79,13 @@ export type ReportSection = {
   bars?: { label: string; value: number; max: number }[];
   /* Draw items as empty tick boxes (a printable checklist) instead of bullets. */
   checkboxes?: boolean;
+  /* Guide layout (05): a chapter title instead of an eyebrow, start on a new
+     page, body as a highlighted callout, a two-column comparison, ruled lines to write on. */
+  chapter?: boolean;
+  pageBreak?: boolean;
+  callout?: boolean;
+  compare?: { left: string; right: string; rows: [string, string][] };
+  lines?: number;
 };
 export type Report = {
   magnetName: string; // "The Bank-Ready Score"
@@ -87,4 +94,8 @@ export type Report = {
   sections: ReportSection[];
   /* Replaces the calculator disclaimer, for magnets that estimate nothing. */
   disclaimer?: string;
+  /* A full navy title page before the report (guides). */
+  cover?: { title: string; subtitle: string };
+  /* false drops Michael's photo + booking block (a one-page worksheet). */
+  signoff?: boolean;
 };

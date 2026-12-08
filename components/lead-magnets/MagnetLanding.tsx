@@ -153,7 +153,8 @@ export default function MagnetLanding({
             <h2>{toolHeading}</h2>
             {toolIntro && <p>{toolIntro}</p>}
           </Reveal>
-          <Reveal className="reveal mx-auto max-w-[760px]">
+          {/* threshold 0: an unlocked guide is far taller than the screen. */}
+          <Reveal className="reveal mx-auto max-w-[760px]" threshold={0}>
             {children(forceMotion)}
             <p className="mt-6 text-center text-[13px] text-slate">
               {toolNote}{' '}

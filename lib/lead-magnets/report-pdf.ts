@@ -68,6 +68,27 @@ export async function buildReportPdf({ report, firstName, date = new Date(), log
     y -= n;
   };
 
+  if (report.cover) {
+    page = doc.addPage([W, H]);
+    page.drawRectangle({ x: 0, y: 0, width: W, height: H, color: NAVY });
+    const lh = 44;
+    page.drawImage(logo, { x: M, y: H - M - lh, width: (logo.width / logo.height) * lh, height: lh });
+    y = H * 0.58;
+    for (const line of wrap(safe(bold, report.cover.title), bold, 40, W - 2 * M)) {
+      text(line, M, y, bold, 40, rgb(1, 1, 1));
+      y -= 48;
+    }
+    page.drawRectangle({ x: M, y: y + 18, width: 64, height: 4, color: BLUE });
+    y -= 14;
+    for (const line of wrap(safe(font, report.cover.subtitle), font, 15, W - 2 * M - 60)) {
+      text(line, M, y, font, 15, rgb(0.85, 0.88, 1));
+      y -= 22;
+    }
+    const when = date.toLocaleDateString(t.dateLocale, { year: 'numeric', month: 'long', day: 'numeric' });
+    text(`${t.pdfPreparedFor} ${firstName} · ${when}`, M, M + 24, font, 10, rgb(0.85, 0.88, 1));
+    text('Kingdom Impact Business Advisors · kibadvisors.com', M, M + 8, font, 10, rgb(0.85, 0.88, 1));
+  }
+
   newPage();
   text(`${t.pdfPreparedFor} ${firstName}`, M, y, font, 10, SLATE);
   const when = date.toLocaleDateString(t.dateLocale, { year: 'numeric', month: 'long', day: 'numeric' });
@@ -79,13 +100,49 @@ export async function buildReportPdf({ report, firstName, date = new Date(), log
 
   for (const s of report.sections) {
     /* An empty heading continues the previous section (a guide's next paragraph). */
-    space(s.heading ? 16 : 6);
+    if (s.pageBreak) newPage();
+    else space(s.heading ? (s.lines ? 10 : 16) : 6);
     if (s.heading) {
-      if (y < M + 120) newPage();
-      para(s.heading.toUpperCase(), bold, 10, BLUE);
-      space(2);
+      /* Keep a heading with what follows: a write-in question needs its prompt and lines. */
+      const bodyH = s.lines && s.body ? wrap(safe(font, s.body), font, 11, W - 2 * M).length * 16 : 0;
+      if (y < M + (s.lines ? 24 + bodyH + s.lines * 19 : 120)) newPage();
+      if (s.chapter) {
+        para(s.heading, bold, 20, NAVY);
+        space(6);
+      } else {
+        para(s.heading.toUpperCase(), bold, 10, BLUE);
+        space(2);
+      }
     }
-    if (s.body) para(s.body, font, 11);
+    if (s.body && s.callout) {
+      /* A placeholder for Michael: blue text beside a blue rule. */
+      const top = y + 11;
+      para(s.body, bold, 10.5, BLUE, 12);
+      page.drawRectangle({ x: M, y: y + 8, width: 3, height: Math.max(12, top - y - 8), color: BLUE });
+    } else if (s.body) para(s.body, font, 11);
+    if (s.compare) {
+      const col = (W - 2 * M - 16) / 2;
+      if (y < M + 90) newPage();
+      [s.compare.left, s.compare.right].forEach((h, i) => text(h.toUpperCase(), M + i * (col + 16), y, bold, 10, i ? SLATE : BLUE));
+      y -= 10;
+      for (const row of s.compare.rows) {
+        const cells = row.map((c) => wrap(safe(font, c), font, 10.5, col - 8));
+        const h = Math.max(...cells.map((c) => c.length)) * 15 + 12;
+        if (y - h < M + 40) newPage();
+        page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, color: LINE, thickness: 1 });
+        cells.forEach((lines, i) => lines.forEach((l, n) => text(l, M + i * (col + 16), y - 16 - n * 15, font, 10.5, i ? SLATE : INK)));
+        y -= h;
+      }
+      space(6);
+    }
+    /* Lines to write on stay together on one page. */
+    if (s.lines && y - s.lines * 19 < M + 24) newPage();
+    if (s.lines) y += 6; // para() already stepped down a line
+    for (let n = 0; n < (s.lines ?? 0); n++) {
+      y -= 19;
+      page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, color: LINE, thickness: 1 });
+    }
+    if (s.lines) space(4);
     for (const b of s.bars ?? []) {
       if (y < M + 50) newPage();
       text(b.label, M, y, font, 10.5);
@@ -106,22 +163,27 @@ export async function buildReportPdf({ report, firstName, date = new Date(), log
     }
   }
 
-  /* Michael's note + booking CTA */
-  space(18);
-  if (y < M + 170) newPage();
-  page.drawLine({ start: { x: M, y: y + 6 }, end: { x: W - M, y: y + 6 }, color: LINE, thickness: 1 });
-  space(16);
-  page.drawImage(photo, { x: M, y: y - 56, width: 56, height: 56 });
-  const top = y;
-  text(t.pdfTalk, M + 72, top - 12, bold, 12, NAVY);
-  text(`${MICHAEL.name}, ${t.michaelRole}`, M + 72, top - 28, font, 10, SLATE);
-  text(t.pdfBook, M + 72, top - 46, font, 10);
-  text(leadMagnetConfig.bookingUrl, M + 72, top - 59, font, 9, BLUE);
-  y = top - 84;
+  /* Michael's note + booking CTA; a worksheet (signoff: false) keeps only the contact line. */
+  if (report.signoff === false) {
+    space(8);
+    if (y < M + 14) newPage();
+  } else {
+    space(18);
+    if (y < M + 170) newPage();
+    page.drawLine({ start: { x: M, y: y + 6 }, end: { x: W - M, y: y + 6 }, color: LINE, thickness: 1 });
+    space(16);
+    page.drawImage(photo, { x: M, y: y - 56, width: 56, height: 56 });
+    const top = y;
+    text(t.pdfTalk, M + 72, top - 12, bold, 12, NAVY);
+    text(`${MICHAEL.name}, ${t.michaelRole}`, M + 72, top - 28, font, 10, SLATE);
+    text(t.pdfBook, M + 72, top - 46, font, 10);
+    text(leadMagnetConfig.bookingUrl, M + 72, top - 59, font, 9, BLUE);
+    y = top - 84;
+  }
   text('Kingdom Impact Business Advisors · kibadvisors.com · 251-210-8445', M, y, font, 9, SLATE);
 
   /* Disclaimer footer on every page */
-  for (const p of doc.getPages()) {
+  for (const p of doc.getPages().slice(report.cover ? 1 : 0)) {
     let fy = M - 8;
     for (const line of wrap(safe(font, report.disclaimer ?? DISCLAIMER), font, 8, W - 2 * M).reverse()) {
       p.drawText(line, { x: M, y: fy, font, size: 8, color: SLATE });
@@ -151,6 +213,7 @@ function wrap(s: string, f: PDFFont, size: number, width: number): string[] {
 function safe(f: PDFFont, s: string): string {
   return Array.from(s.replace(/≈/g, '~').replace(/→/g, '->').replace(/≥/g, '>=').replace(/≤/g, '<='))
     .map((ch) => {
+      if (ch === '\n') return ch; // wrap() splits on it
       try {
         f.encodeText(ch);
         return ch;

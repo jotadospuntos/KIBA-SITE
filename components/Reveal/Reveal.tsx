@@ -33,11 +33,14 @@ type RevealProps = {
   as?: ElementType;
   className?: string;
   children?: ReactNode;
+  /* Share of the element that must be visible. Use 0 for anything that can
+     grow taller than ~6 viewports, or 15% of it never fits on screen. */
+  threshold?: number;
   /* Anything else (href, id, style, ...) is forwarded to the rendered element. */
   [key: string]: unknown;
 };
 
-export default function Reveal({ as = 'div', className = '', children, ...rest }: RevealProps) {
+export default function Reveal({ as = 'div', className = '', children, threshold = 0.15, ...rest }: RevealProps) {
   const ref = useRef<HTMLElement | null>(null);
   const [inView, setInView] = useState(false);
 
@@ -62,7 +65,7 @@ export default function Reveal({ as = 'div', className = '', children, ...rest }
           }
         });
       },
-      { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
+      { threshold, rootMargin: '0px 0px -40px 0px' }
     );
 
     io.observe(el);
@@ -70,7 +73,7 @@ export default function Reveal({ as = 'div', className = '', children, ...rest }
        client-side navigation away from the page these components unmount, and a
        live observer would keep the detached nodes reachable. */
     return () => io.disconnect();
-  }, []);
+  }, [threshold]);
 
   return createElement(
     as,

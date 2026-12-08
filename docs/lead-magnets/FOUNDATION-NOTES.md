@@ -40,6 +40,16 @@ shape as 08 (LeadCaptureForm alone with a `before` question, localStorage ticks,
 free preview of the first `FREE_STAGES` stages above the form. Two PDFs from one `Report` builder each;
 the roadmap one is asserted to be one page. Tier `roadmap`; `flag:apply-0-3mo` = hot.
 
+**Built:** 05 `stewardship-guide` at `/stewardship-guide` (noindex, unlinked): 07's gated-guide shape
+plus a worksheet (textareas in localStorage, PDF with write-in lines) and workshop mode
+(`WORKSHOP_GROUPS[ref]` → hero eyebrow). Content blocks: paragraph, list, `placeholder`, `compare`.
+**The PDF builder now does long guides:** `Report.cover` (navy title page), `signoff: false` (no
+Michael block, for one-page sheets), and per section `chapter` (big title), `pageBreak`, `callout`,
+`compare` (two columns) and `lines` (ruled write-in lines, kept on one page with their heading).
+**Reveal gained `threshold`**: MagnetLanding's `#tool` wrapper uses `0`, because an unlocked guide is
+taller than ~6 viewports and the default 15% never became visible: returning (already unlocked)
+visitors saw a blank section (reproduced on 04; 07 and 08 use the same wrapper). Fixed for all of them.
+
 **Shipped so far:** 02 `dscr-borrowing-power`, built INTO the existing `/dscr-calculator` page (no
 MagnetLanding/ToolShell: the page fires `lm_view`/`lm_start`/`lm_complete` itself). Tiers:
 `strong | in-range | below | under-1 | no-debt`; flag `over-leveraged`.
