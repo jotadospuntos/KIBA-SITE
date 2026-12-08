@@ -719,6 +719,85 @@ browser. `/lead-magnets/demo` is a noindex test page; delete it when the first m
 
 **Shipped: `dscr-borrowing-power` (02)** on `/dscr-calculator` — see that section.
 
+**Built: `deal-stress-test` (06)** at `/deal-stress-test`, **noindex and unlinked until launch** (then
+link it from `/business-acquisitions` and the acquisition-loans program page; both decided by the
+human, and `/business-acquisitions` stays noindex). Math in `lib/lead-magnets/deal-stress-test.ts`
+(checked by `npx tsx scripts/test-deal-stress-test.ts`). **Decided by the human:** the 1.25x / 1.5x
+verdict (Pencils / Tight / Doesn't cash-flow) shows on the FREE teaser here, unlike
+`/dscr-calculator`; seller-note default 6% / 10 yr (`acquisition.sellerNoteRate/Years`, CONFIRM).
+Tier = verdict (`tier:pencils|tight|no-cashflow`, the handoff's `verdict:` tag), always
+`priority:hot`; the LOI-stage answer goes in the note. The levers are a what-if on top of the
+result: they don't change what was submitted or the PDF. Its thank-you links to the Buyer's Checklist
+(08); the green-card guide (07) waits until it exists.
+
+**Built: `seller-financeability` (09)** at `/can-a-buyer-finance-your-business`, **noindex and
+unlinked until launch**. Shares the price solver with 06 (`lib/lead-magnets/price-solver.ts`); math in
+`lib/lead-magnets/seller-financeability.ts` (`npx tsx scripts/test-seller-financeability.ts`).
+**Decided by the human:** the verdict (Within / Slightly above / Above financeable range) shows on the
+FREE teaser, the $ range is gated; `sellerCTA = michael-call`; seller notes are one of four
+gap-closers, not the lead. Range = `maxPrice` at `sellerRangeLowDSCR` (1.35x) to 1.25x for a config
+buyer; "slightly above" = within `sellerSlightlyAbovePct` (10%), both CONFIRM. Its thank-you
+secondary CTA points 1–3yr / curious sellers at `/exit-readiness` (12-month sellers keep the
+acquisition-loans link).
+
+**Built: `exit-readiness` (10)** at `/exit-readiness`, **noindex and unlinked until launch**. 15
+questions (5 pillars × 3, each 0–4, normalized to 100) plus an unscored timeline question; all data in
+`lib/lead-magnets/exit-readiness.ts` (`npx tsx scripts/test-exit-readiness.ts`). Score, tier and the
+five pillar bars are the free teaser; the top 3 moves (lowest-scoring ≤2, ties by pillar order) and
+pillar explanations are gated. **Decided by the human:** the timeline question is asked and tagged
+`flag:timeline-12mo|1-3yr|3yr-plus|unsure`; within 12 months → `priority:hot`, otherwise buyer-ready
+→ warm, the rest → nurture. **Every answer option, move and pillar explanation is drafted and marked
+REVIEW for Michael**, as are the concentration % bands. Six monthly emails are drafted (not wired)
+in `docs/lead-magnets/content/10-emails.md`.
+
+**Built: `buyers-checklist` (08)** at `/buyers-checklist`, **noindex and unlinked until launch**. A gated
+guide (form first, then a tick-off checklist saved in localStorage, plus a PDF); content in
+`lib/lead-magnets/buyers-checklist.ts`, all **REVIEW for Michael** (the `why` lines and intros are
+Claude's drafts). **Decided by the human:** optional "Where are you in the process?" question in the
+form (`flag:stage-*`, Under LOI = hot, else warm). **The Buyer's Kit:** every Deal Stress Test (06)
+lead is also tagged `lm:buyers-kit` (server-side, `leadTags`), and 06's unlock opens the checklist in
+the same browser without a second form. GHL's checklist email workflow must skip `lm:buyers-kit`
+contacts so nobody is emailed twice.
+
+**Built: `sba-roadmap` (04)** at `/sba-roadmap`, **noindex and unlinked until launch**. A gated guide
+built like 08: stages 1–2 of the seven-stage roadmap are open, the form (optional "When are you hoping
+to apply?", `flag:apply-0-3mo|3-6mo|6mo-plus`, 0–3 months = hot, else warm; tier always `roadmap`)
+unlocks the full roadmap (vertical on phones, a row of seven on desktop), the 7 delays, a 16-item
+document checklist saved in localStorage (`kiba-sba-roadmap`) and two PDFs. **The roadmap PDF must stay
+one page**; `scripts/test-lead-magnets.ts` asserts it. Content in `lib/lead-magnets/sba-roadmap.ts`:
+every duration is **CONFIRM**, the SBA-specific documents are **VERIFY**, all other copy is **REVIEW**
+for Michael (the FAQ-based items are marked). The "SBA in 5 Days" course is drafted in
+`docs/lead-magnets/content/04-emails.md`, to be wired as a GHL workflow on `lm:sba-roadmap`. Stage 1
+should link the Bank-Ready Score once 01 merges.
+
+**Built: `green-card-acquisition-guide` (07)** at `/green-card-acquisition-guide` and
+`/es/guia-compra-negocio-residentes`, **noindex and unlinked until launch**, with hreflang between them.
+The site's first i18n: copy in `lib/lead-magnets/green-card-guide/<lang>.ts`, the shared components'
+words in `lib/lead-magnets/i18n.ts` (each shared component takes `lang`, default `en`, so other
+magnets are unchanged). **Adding a language is content only:** a `<lang>.ts` with its `path`, its
+entry in `GUIDES` and in `UI`. Non-English guides are served by `app/[lang]/[slug]` from those paths
+(`dynamicParams = false`; static folders win over it). `lang` goes on the magnet's own sections, not
+`<html>`: the nav, footer and testimonials stay English (testimonials are verbatim). Tags:
+`flag:lang-en|es`, `flag:looking-specific|searching|learning` (specific = hot, else warm), tier
+`guide`. **All copy is REVIEW for Michael; every Spanish string (incl. the SMS consent) needs a native
+speaker; the `VERIFY` list is in the index file** and in `docs/lead-magnets/content/07-guide-*.md`,
+which are generated: `npx tsx scripts/test-green-card-guide.ts --md`. Open: the Spanish-speaking
+contact (bookings go to Michael until named).
+
+**Built: `stewardship-guide` (05)** at `/stewardship-guide`, **noindex and unlinked until launch**. A gated
+guide like 07 (chapters 1–2 open), plus the five-question **Borrowing Decision Worksheet** (answers in
+localStorage `kiba-stewardship-guide`, never sent; downloads as a PDF, blank answers print as write-in
+lines; the blank one is asserted to be one page). **Workshop mode:** `?ref=<code>` listed in
+`WORKSHOP_GROUPS` shows "Shared with you by <group>" in the hero eyebrow; the `ref:<code>` tag comes
+from the shared attribution, so it's the first-touch ref of the tab. One sample entry
+(`sample-fellowship`) until real groups are named. Tags: `flag:financing-0-3mo|later|no`, 0–3 months =
+`priority:warm`, everyone else nurture; tier `guide`. **All copy is REVIEW for Michael; 7 placeholders
+(MICHAEL TO WRITE / SELECT / SUPPLY: his note, three scripture choices, three client stories) render as
+marked callouts on the page and in the PDF** — fill them before launch. Review copy:
+`docs/lead-magnets/content/05-guide.md`, generated by `npx tsx scripts/test-stewardship-guide.ts --md`.
+The shared PDF builder gained `cover`, `signoff: false` and per-section `chapter`, `pageBreak`,
+`callout`, `compare` and `lines` for it (all optional; other magnets' PDFs are unchanged).
+
 ## `/admin` + the database (steps 1–2 of 4 built)
 
 A staff dashboard on a real database. Built in steps: (1) **foundation** — database, login,
@@ -1291,7 +1370,7 @@ Until the launch this repo served only `go.kibadvisors.com`, and the WordPress s
 - **Indexing is per page.** Indexed and listed in `app/sitemap.ts`: `/`, `/about-us`,
   `/meet-our-team`, `/capital-solutions` + the six programs, `/blog` + posts, `/contact-us`,
   `/referral-partners`, `/dscr-calculator`, both legal pages. **Still `noindex`**, and absent from the sitemap: `/thank-you`,
-  `/ty-cal`, `/book-rr`, `/business-acquisitions`, `/debt-schedule`, `/tax-returns`, `/funding-application` (+ `/next-steps`), `/partners/*`, `/advisors/*`
+  `/ty-cal`, `/book-rr`, `/business-acquisitions`, `/debt-schedule`, `/tax-returns`, `/funding-application` (+ `/next-steps`), `/deal-stress-test`, `/can-a-buyer-finance-your-business`, `/exit-readiness`, `/buyers-checklist`, `/sba-roadmap`, `/stewardship-guide` and both green card guides (until launch), `/partners/*`, `/advisors/*`
   and `/v2`. Those are booking-flow, campaign or partner-specific pages. Add a new page to
   both places or neither.
 - **DNS is Cloudflare; email is Google Workspace MX on the same zone.** Only the apex and `www`

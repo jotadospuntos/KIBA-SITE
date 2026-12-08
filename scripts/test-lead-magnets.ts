@@ -7,6 +7,9 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { leadSchema, leadTags, toSlug } from '../lib/lead-magnets/lead';
 import { buildReportPdf } from '../lib/lead-magnets/report-pdf';
+import { ITEM_COUNT, SECTIONS, checklistReport, stagePriority } from '../lib/lead-magnets/buyers-checklist';
+import * as sba from '../lib/lead-magnets/sba-roadmap';
+import { PDFDocument } from 'pdf-lib';
 
 const good = {
   magnetId: 'bank-ready-score',
@@ -25,6 +28,17 @@ const good = {
 const lead = leadSchema.parse(good);
 assert.deepEqual(leadTags(lead), ['lm:bank-ready-score', 'tier:almost-there', 'priority:warm', 'flag:mca', 'ref:rivenway', 'sms:consented']);
 assert.deepEqual(leadTags({ ...lead, phone: '', flags: [], attribution: {} }), ['lm:bank-ready-score', 'tier:almost-there', 'priority:warm']);
+// The Buyer's Kit: a Deal Stress Test lead also gets lm:buyers-kit (handoff 08).
+assert.deepEqual(leadTags({ ...lead, magnetId: 'deal-stress-test', tier: 'pencils', phone: '', flags: [], attribution: {} }), ['lm:deal-stress-test', 'lm:buyers-kit', 'tier:pencils', 'priority:warm']);
+assert.equal(stagePriority('under-loi'), 'hot');
+assert.equal(stagePriority('searching'), 'warm');
+assert.equal(stagePriority(null), 'warm');
+assert.equal(new Set(SECTIONS.flatMap((s) => s.items.map((i) => i.id))).size, ITEM_COUNT, 'checklist item ids must be unique');
+assert.equal(sba.timingPriority('0-3mo'), 'hot');
+assert.equal(sba.timingPriority('6mo-plus'), 'warm');
+assert.equal(sba.timingPriority(null), 'warm');
+assert.equal(new Set(sba.SECTIONS.flatMap((s) => s.items.map((i) => i.id))).size, sba.ITEM_COUNT, 'SBA checklist item ids must be unique');
+assert.equal(sba.STAGES.length, 7);
 
 // Anything that becomes a tag must be a slug.
 assert.equal(leadSchema.safeParse({ ...good, tier: 'Almost There' }).success, false);
@@ -54,5 +68,18 @@ buildReportPdf({
 assert.equal(Buffer.from(pdf.slice(0, 5)).toString(), '%PDF-');
 mkdirSync('scripts/out', { recursive: true });
 writeFileSync('scripts/out/lead-magnet-report.pdf', pdf);
-console.log('lead magnets: all checks passed; wrote scripts/out/lead-magnet-report.pdf');
+return buildReportPdf({
+  report: checklistReport(),
+  firstName: 'Ana',
+  logoPng: new Uint8Array(readFileSync('public/img/kiba-logo.png')),
+  photoJpg: new Uint8Array(readFileSync('public/advisors/img/michael-sylkatis.jpg'))
+}).then((c) => writeFileSync('scripts/out/buyers-checklist.pdf', c));
+}).then(async () => {
+const imgs = { firstName: 'Ana', logoPng: new Uint8Array(readFileSync('public/img/kiba-logo.png')), photoJpg: new Uint8Array(readFileSync('public/advisors/img/michael-sylkatis.jpg')) };
+const roadmap = await buildReportPdf({ report: sba.roadmapReport(), ...imgs });
+// The handoff asks for a one-page printable roadmap.
+assert.equal((await PDFDocument.load(roadmap)).getPageCount(), 1, 'SBA roadmap PDF must be one page');
+writeFileSync('scripts/out/sba-roadmap.pdf', roadmap);
+writeFileSync('scripts/out/sba-checklist.pdf', await buildReportPdf({ report: sba.checklistReport(), ...imgs }));
+console.log('lead magnets: all checks passed; wrote scripts/out/lead-magnet-report.pdf, buyers-checklist.pdf, sba-roadmap.pdf, sba-checklist.pdf');
 });

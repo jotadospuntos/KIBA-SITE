@@ -4,6 +4,52 @@ Read this instead of re-discovering. Built on branch `lead-magnets`. The demo th
 to end is **`/lead-magnets/demo`** (`app/lead-magnets/demo/DemoPage.tsx`, noindex, unlinked). Copy its
 shape for a new magnet, and delete it once the first magnet built on MagnetLanding + ToolShell ships.
 
+**Built:** 06 `deal-stress-test` on MagnetLanding + ToolShell (one `single` question, then three
+`custom` steps that each store an object). Tiers `pencils | tight | no-cashflow`, always `priority:hot`.
+Its full view holds interactive sliders, which exposed a ResultsGate bug (fixed): React reused the
+inert blurred-preview div for the unlocked report, so the report stayed `inert` (unclickable and
+hidden from screen readers). The two divs are keyed now.
+
+**Built:** 09 `seller-financeability` at `/can-a-buyer-finance-your-business` (noindex, unlinked),
+on MagnetLanding + ToolShell. **The acquisition math is shared:** `lib/lead-magnets/price-solver.ts`
+(`pmt`, `financeDeal`, `maxPrice`) is used by 06 and 09; tested by both scripts. Tiers
+`within | slightly-above | above | range-only`; timeline goes out as `flag:timeline-12mo|1-3yr|curious`
+(hot / warm / nurture), plus `flag:declining`. `sellerCTA: 'partner-broker'` switches the unlock and
+thank-you copy and adds `flag:handoff-broker` (no separate form).
+
+**Built:** 10 `exit-readiness` at `/exit-readiness` (noindex, unlinked), on MagnetLanding + ToolShell:
+15 `single` questions whose option value is the index (0 = best, 4 points) plus a timeline question.
+Tiers `buyer-ready | close | build-value`; `flag:timeline-12mo|1-3yr|3yr-plus|unsure`, and 12mo is
+always `priority:hot`. Cross-links both ways with 09. The rendering mirrors 01 (score dial + pillar bars).
+
+**Built:** 08 `buyers-checklist` at `/buyers-checklist` (noindex, unlinked), the first **gated guide**:
+MagnetLanding + `LeadCaptureForm` used alone (no ToolShell, no ResultsGate), then an interactive
+checklist whose ticks live in localStorage (`kiba-buyers-checklist`), a PDF (`checkboxes: true`
+sections, `disclaimer` override on the `Report`) and ThankYouPanel. Content and storage in
+`lib/lead-magnets/buyers-checklist.ts`. Optional stage question via LeadCaptureForm's `before` slot:
+`flag:stage-searching|evaluating|under-loi`, Under LOI = hot, else warm; tier is always `checklist`.
+**The Buyer's Kit (06 + 08):** `leadTags()` adds `lm:buyers-kit` to every `deal-stress-test` lead
+(server-side `BUNDLES` map), and 06's unlock (ResultsGate's new `onUnlock`) marks the checklist
+unlocked in that browser, so a kit lead isn't asked again. **GHL:** the checklist's email workflow
+must skip contacts already tagged `lm:buyers-kit` (there's no mailer of ours to dedupe in).
+**REVIEW for Michael:** every item's `why` line, the three section intros, `CHECKLIST_DISCLAIMER`
+and the thank-you note were drafted by Claude; the item titles are the handoff's draft.
+
+**Built:** 04 `sba-roadmap` at `/sba-roadmap` (noindex, unlinked), the second gated guide, same
+shape as 08 (LeadCaptureForm alone with a `before` question, localStorage ticks, ThankYouPanel) plus a
+free preview of the first `FREE_STAGES` stages above the form. Two PDFs from one `Report` builder each;
+the roadmap one is asserted to be one page. Tier `roadmap`; `flag:apply-0-3mo` = hot.
+
+**Built:** 05 `stewardship-guide` at `/stewardship-guide` (noindex, unlinked): 07's gated-guide shape
+plus a worksheet (textareas in localStorage, PDF with write-in lines) and workshop mode
+(`WORKSHOP_GROUPS[ref]` → hero eyebrow). Content blocks: paragraph, list, `placeholder`, `compare`.
+**The PDF builder now does long guides:** `Report.cover` (navy title page), `signoff: false` (no
+Michael block, for one-page sheets), and per section `chapter` (big title), `pageBreak`, `callout`,
+`compare` (two columns) and `lines` (ruled write-in lines, kept on one page with their heading).
+**Reveal gained `threshold`**: MagnetLanding's `#tool` wrapper uses `0`, because an unlocked guide is
+taller than ~6 viewports and the default 15% never became visible: returning (already unlocked)
+visitors saw a blank section (reproduced on 04; 07 and 08 use the same wrapper). Fixed for all of them.
+
 **Shipped so far:** 02 `dscr-borrowing-power`, built INTO the existing `/dscr-calculator` page (no
 MagnetLanding/ToolShell: the page fires `lm_view`/`lm_start`/`lm_complete` itself). Tiers:
 `strong | in-range | below | under-1 | no-debt`; flag `over-leveraged`.

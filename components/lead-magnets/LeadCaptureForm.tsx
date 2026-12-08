@@ -8,23 +8,31 @@
  * the timestamp. Posts to /api/lead-magnets.
  */
 
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import Turnstile from '@/components/debt-schedule/Turnstile';
 import type { TurnstileHandle } from '@/components/debt-schedule/Turnstile';
 import { leadSchema } from '@/lib/lead-magnets/lead';
 import type { Lead } from '@/lib/lead-magnets/lead';
 import { captureAttribution, track } from '@/lib/lead-magnets/track';
+import { UI, type Lang } from '@/lib/lead-magnets/i18n';
 import { inputClass, primaryBtn } from './ui';
 
 export type LeadResult = Omit<Lead, 'firstName' | 'email' | 'phone' | 'smsConsent' | 'attribution'>;
 
 export default function LeadCaptureForm({
   result,
-  submitLabel = 'Email me my full report',
+  submitLabel,
+  phoneHint,
+  before,
+  lang = 'en',
   onSuccess
 }: {
   result: LeadResult;
   submitLabel?: string;
+  phoneHint?: string;
+  /* Extra questions above the fields; the parent folds their answers into `result`. */
+  before?: ReactNode;
+  lang?: Lang;
   onSuccess: (lead: Lead) => void;
 }) {
   const [firstName, setFirstName] = useState('');
@@ -36,6 +44,7 @@ export default function LeadCaptureForm({
   const [message, setMessage] = useState('');
   const [token, setToken] = useState<string | null>(null);
   const turnstile = useRef<TurnstileHandle | null>(null);
+  const t = UI[lang];
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -49,7 +58,10 @@ export default function LeadCaptureForm({
     });
     if (!parsed.success) {
       const errs: Record<string, string> = {};
-      for (const i of parsed.error.issues) errs[String(i.path[0])] ??= i.message;
+      for (const i of parsed.error.issues) {
+        const k = String(i.path[0]);
+        errs[k] ??= (t.errors && k in t.errors ? t.errors[k as keyof typeof t.errors] : null) ?? i.message;
+      }
       setErrors(errs);
       return;
     }
@@ -69,7 +81,7 @@ export default function LeadCaptureForm({
       onSuccess(parsed.data);
     } catch (err) {
       setStatus('error');
-      setMessage(err instanceof Error ? err.message : 'Something went wrong on our end.');
+      setMessage(t.errors?.generic ?? (err instanceof Error ? err.message : 'Something went wrong on our end.'));
     } finally {
       turnstile.current?.reset(); // tokens are single-use
     }
@@ -88,14 +100,15 @@ export default function LeadCaptureForm({
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-4">
+      {before}
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="lm-firstName" className="mb-1.5 block font-sans text-[14px] font-semibold text-ink">First name</label>
+          <label htmlFor="lm-firstName" className="mb-1.5 block font-sans text-[14px] font-semibold text-ink">{t.firstName}</label>
           <input id="lm-firstName" autoComplete="given-name" className={inputClass} value={firstName} onChange={(e) => setFirstName(e.target.value)} {...field('firstName')} />
           {err('firstName')}
         </div>
         <div>
-          <label htmlFor="lm-email" className="mb-1.5 block font-sans text-[14px] font-semibold text-ink">Email</label>
+          <label htmlFor="lm-email" className="mb-1.5 block font-sans text-[14px] font-semibold text-ink">{t.email}</label>
           <input id="lm-email" type="email" autoComplete="email" className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} {...field('email')} />
           {err('email')}
         </div>
@@ -103,9 +116,9 @@ export default function LeadCaptureForm({
 
       <div>
         <label htmlFor="lm-phone" className="mb-1 block font-sans text-[14px] font-semibold text-ink">
-          Phone <span className="font-normal text-slate">(optional)</span>
+          {t.phone} <span className="font-normal text-slate">{t.optional}</span>
         </label>
-        <p className="mb-1.5 text-[13.5px] text-slate">Want Michael to review your results personally? Add your number.</p>
+        <p className="mb-1.5 text-[13.5px] text-slate">{phoneHint ?? t.phoneHint}</p>
         <input id="lm-phone" type="tel" autoComplete="tel" className={inputClass} value={phone} onChange={(e) => setPhone(e.target.value)} {...field('phone')} />
         {err('phone')}
       </div>
@@ -114,11 +127,9 @@ export default function LeadCaptureForm({
         <label className="flex cursor-pointer items-start gap-3 text-[13px] leading-relaxed text-slate">
           <input type="checkbox" className="mt-1 size-4 shrink-0 accent-blue" checked={smsConsent} onChange={(e) => setSmsConsent(e.target.checked)} />
           <span>
-            I agree to receive text messages from Kingdom Impact Business Advisors about my request. Message
-            frequency may vary. Message and data rates may apply. Reply OUT to opt out, HELP for help. Consent is
-            not a condition of any purchase or service. See our{' '}
-            <a href="/terms-and-conditions" target="_blank" rel="noopener" className="text-blue! underline">Terms</a> and{' '}
-            <a href="/privacy-policy" target="_blank" rel="noopener" className="text-blue! underline">Privacy Policy</a>.
+            {t.sms}{' '}
+            <a href="/terms-and-conditions" target="_blank" rel="noopener" className="text-blue! underline">{t.terms}</a> {t.and}{' '}
+            <a href="/privacy-policy" target="_blank" rel="noopener" className="text-blue! underline">{t.privacy}</a>.
           </span>
         </label>
       )}
@@ -133,9 +144,9 @@ export default function LeadCaptureForm({
 
       <div>
         <button type="submit" className={primaryBtn} disabled={status === 'sending'}>
-          {status === 'sending' ? 'Sending…' : submitLabel}
+          {status === 'sending' ? t.sending : (submitLabel ?? t.submit)}
         </button>
-        <p className="mt-3 text-[12.5px] text-slate">No credit pull. See our <a href="/privacy-policy" target="_blank" rel="noopener" className="text-blue! underline">Privacy Policy</a>.</p>
+        <p className="mt-3 text-[12.5px] text-slate">{t.noCreditPull} <a href="/privacy-policy" target="_blank" rel="noopener" className="text-blue! underline">{t.privacy}</a>.</p>
       </div>
     </form>
   );

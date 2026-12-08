@@ -27,6 +27,7 @@ import { TestimonialsSection } from '@/components/ui/testimonial-v2';
 import { MICHAEL } from '@/lib/lead-magnets/config';
 import { captureAttribution, track } from '@/lib/lead-magnets/track';
 import { useMotionPreference } from '@/lib/useMotionPreference';
+import { UI, type Lang } from '@/lib/lead-magnets/i18n';
 
 const SplitText = dynamic(() => import('@/components/SplitText/SplitText'), { ssr: true });
 
@@ -45,6 +46,8 @@ export default function MagnetLanding({
   heroImageAlt,
   toolHeading,
   toolIntro,
+  toolNote = 'No credit pull. Your answers stay in your browser until you unlock your full report.',
+  lang = 'en',
   children
 }: {
   magnetId: string;
@@ -58,10 +61,16 @@ export default function MagnetLanding({
   heroImageAlt: string;
   toolHeading: string;
   toolIntro?: string;
+  /* The line under the tool, before the privacy link. */
+  toolNote?: string;
+  /* The magnet's language. The site nav and footer stay English, so `lang` goes
+     on the magnet's own sections rather than on <html>. */
+  lang?: Lang;
   /* The tool: ToolShell, then ResultsGate once complete. Receives forceMotion. */
   children: (forceMotion: boolean) => ReactNode;
 }) {
   const { forceMotion } = useMotionPreference();
+  const t = UI[lang];
 
   useEffect(() => {
     captureAttribution();
@@ -72,7 +81,7 @@ export default function MagnetLanding({
     <>
       <SiteNav />
 
-      <header className="hero">
+      <header className="hero" lang={lang}>
         <svg className="hero-watermark" viewBox="0 0 152 172" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#2563eb" d="M76 0 L152 172 H0 Z" /></svg>
         <div className="wrap"><div className="hero-inner">
           <div>
@@ -109,21 +118,21 @@ export default function MagnetLanding({
       </header>
 
       {/* Michael + credibility stats. py-16! / bg: home.css's bare `section` rule is unlayered. */}
-      <section className="bg-white! py-16!">
+      <section className="bg-white! py-16!" lang={lang}>
         <div className="wrap">
           <Reveal className="reveal flex flex-col items-center gap-8 md:flex-row md:justify-between">
             <div className="flex items-center gap-4">
               <img src={MICHAEL.photo} alt={MICHAEL.name} width={72} height={72} className="size-[72px] rounded-full object-cover ring-1 ring-line" />
               <div>
                 <div className="font-heading text-[18px] font-semibold text-ink">{MICHAEL.name}</div>
-                <div className="text-[14px] text-slate">{MICHAEL.role}</div>
+                <div className="text-[14px] text-slate">{t.michaelRole}</div>
               </div>
             </div>
             <dl className="m-0 grid grid-cols-3 gap-6 text-center sm:gap-12">
               {[
-                { to: 100, prefix: '$', suffix: 'M+', label: 'Capital Accessed' },
-                { to: 25, prefix: '', suffix: '+', label: 'Years Experience' },
-                { to: 50, prefix: '', suffix: '+', label: 'States Served' }
+                { to: 100, prefix: '$', suffix: 'M+', label: t.stats[0] },
+                { to: 25, prefix: '', suffix: '+', label: t.stats[1] },
+                { to: 50, prefix: '', suffix: '+', label: t.stats[2] }
               ].map((s) => (
                 <div key={s.label} className="flex flex-col-reverse">
                   <dt className="mt-1 text-[13px] text-slate">{s.label}</dt>
@@ -137,27 +146,25 @@ export default function MagnetLanding({
         </div>
       </section>
 
-      <section id="tool" className="section-alt scroll-mt-20">
+      <section id="tool" className="section-alt scroll-mt-20" lang={lang}>
         <div className="wrap">
           <Reveal className="section-head reveal">
             <div className="eyebrow">{eyebrow}</div>
             <h2>{toolHeading}</h2>
             {toolIntro && <p>{toolIntro}</p>}
           </Reveal>
-          <Reveal className="reveal mx-auto max-w-[760px]">
+          {/* threshold 0: an unlocked guide is far taller than the screen. */}
+          <Reveal className="reveal mx-auto max-w-[760px]" threshold={0}>
             {children(forceMotion)}
             <p className="mt-6 text-center text-[13px] text-slate">
-              No credit pull. Your answers stay in your browser until you unlock your full report.{' '}
-              <a href="/privacy-policy" className="text-blue! underline">Privacy Policy</a>
+              {toolNote}{' '}
+              <a href="/privacy-policy" className="text-blue! underline">{t.privacy}</a>
             </p>
           </Reveal>
         </div>
       </section>
 
-      <TestimonialsSection
-        heading="Trusted through every step"
-        intro="Business owners and referral partners on what it’s actually like to work with KIBA."
-      />
+      <TestimonialsSection badge={t.testimonialsBadge} heading={t.testimonialsHeading} intro={t.testimonialsIntro} />
 
       <SiteFooter />
     </>
