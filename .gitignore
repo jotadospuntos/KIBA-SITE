@@ -25,10 +25,6 @@ yarn-error.log*
 next-env.d.ts
 *.tsbuildinfo
 
-# local-only visual scratch preview (never deploy)
-/public/borderglow-preview.html
-/public/borderglow-diagnostic.html
-
 # Full-size source images (originals for public/img/hero/*.webp). Kept locally so
 # the optimized versions can be regenerated, but not committed - the 9 Pexels
 # originals are ~24MB and would live in git history forever.
@@ -40,3 +36,7 @@ __pycache__/
 
 # Team testing guides (local only)
 /testing/
+
+# Claude Code per-user files
+.claude/settings.local.json
+.claude/scheduled_tasks.lock

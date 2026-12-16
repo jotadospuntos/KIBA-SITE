@@ -55,7 +55,7 @@ export const EMPTY_DOC: Doc = { type: 'doc', content: [{ type: 'paragraph' }] };
 export function isSafeHref(href: string): boolean {
   if (/^https?:\/\/[^\s]+$/i.test(href)) return true;
   if (/^(mailto|tel):[^\s]+$/i.test(href)) return true;
-  return href.startsWith('/') && !href.startsWith('//');
+  return href.startsWith('/') && !href.startsWith('//') && !href.startsWith('/\\'); // browsers read /\ as //
 }
 
 /* Images: only our own Vercel Blob store (where the editor uploads) or a file

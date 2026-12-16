@@ -23,14 +23,16 @@ export function generateStaticParams() {
     });
 }
 
-type Params = { params: { lang: string; slug: string } };
+type Params = { params: Promise<{ lang: string; slug: string }> };
 
-export function generateMetadata({ params: { lang, slug } }: Params) {
+export async function generateMetadata({ params }: Params) {
+  const { lang, slug } = await params;
   const g = find(lang, slug);
   return g ? guideMetadata(g.lang) : {};
 }
 
-export default function Page({ params: { lang, slug } }: Params) {
+export default async function Page({ params }: Params) {
+  const { lang, slug } = await params;
   const g = find(lang, slug);
   if (!g) notFound();
   return <GreenCardGuidePage lang={g.lang as Lang} />;

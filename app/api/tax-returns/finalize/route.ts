@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { verifyTicket } from '@/lib/tax-returns/signed-link';
 import { syncToGhl } from '@/lib/tax-returns/ghl';
-import { deleteBlobs, isPdf, listFiles, markGhlFailed, readSubmission, staffLinks } from '@/lib/tax-returns/storage';
+import { deleteBlobs, isFinalized, isPdf, listFiles, markFinalized, markGhlFailed, readSubmission, staffLinks } from '@/lib/tax-returns/storage';
 
 /*
  * POST /api/tax-returns/finalize { ticket } — after the browser has put every
@@ -37,6 +37,15 @@ export async function POST(req: Request) {
   } catch (e) {
     console.error(`[tax-returns] finalize (${id}) - ${e instanceof Error ? e.message : 'unknown error'}`);
     return fail(500, 'Something went wrong on our end.');
+  }
+
+  try {
+    await markFinalized(id);
+  } catch {
+    /* Only a replay stops here. If the marker just couldn't be written, carry on:
+       staff must still hear about files that are already saved. */
+    if (await isFinalized(id).catch(() => false)) return fail(409, 'We already have these files. Thank you!');
+    console.error(`[tax-returns] finalize marker (${id}) - not written`);
   }
 
   const failure = await syncToGhl(sub.contact, links);

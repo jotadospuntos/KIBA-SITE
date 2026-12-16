@@ -64,7 +64,7 @@ MagnetLanding/ToolShell: the page fires `lm_view`/`lm_start`/`lm_complete` itsel
 
 ## Stack (short)
 
-Next.js 14 App Router, React 18, Tailwind v4 (tokens in `app/globals.css` `@theme`), framer-motion,
+Next.js 15 App Router, React 19, Tailwind v4 (tokens in `app/globals.css` `@theme`), framer-motion,
 GSAP, zod, pdf-lib, Vercel (Blob, cron). **Read `CLAUDE.md` first**, especially the `home.css`
 trap (its bare `section`/`button`/`footer`/`nav` rules beat Tailwind, so put `!` on colliding
 utilities), the motion checklist and the testimonial rule. New routes are `app/<route>/page.tsx`

@@ -11,10 +11,11 @@ const field = 'rounded-lg bg-white px-3 py-2 text-sm text-ink ring-1 ring-line f
 const small = 'rounded-md px-3 py-1.5 text-sm font-medium ring-1 ring-line hover:bg-ivory focus-visible:outline-2 focus-visible:outline-blue';
 
 export default async function CategoriesPage({
-  searchParams
+  searchParams: searchParamsPromise
 }: {
-  searchParams: Record<string, string | string[] | undefined>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const searchParams = await searchParamsPromise;
   await requireAdminUser('admin');
   const rows = await db()
     .select({ id: blogCategories.id, name: blogCategories.name, posts: count(blogPosts.id) })

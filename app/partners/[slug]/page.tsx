@@ -16,8 +16,9 @@ export function generateStaticParams() {
   return PARTNERS.map((partner) => ({ slug: partner.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const partner = getPartner(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const partner = getPartner(slug);
   if (!partner) return {};
 
   const url = `/partners/${partner.slug}`;
@@ -38,7 +39,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function Page({ params }: { params: { slug: string } }) {
-  if (!getPartner(params.slug)) notFound();
-  return <PartnerPage slug={params.slug} />;
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  if (!getPartner(slug)) notFound();
+  return <PartnerPage slug={slug} />;
 }

@@ -28,6 +28,26 @@ export async function saveContact(id: string, contact: TaxContact) {
   });
 }
 
+/* One upload token per file slot (1..MAX_FILES). Tokens are issued before any file
+   lands, so counting stored files could be raced into hundreds of tokens; a put with
+   allowOverwrite:false throws if the slot was already claimed. */
+export async function claimSlot(id: string, slot: number) {
+  await put(`${PREFIX}${id}/slots/${slot}`, '1', { ...options, contentType: 'text/plain' });
+}
+
+/* Throws if this ticket was already finalized, so /finalize can't be replayed to spam GHL notes. */
+export async function markFinalized(id: string) {
+  await put(`${PREFIX}${id}/finalized.json`, JSON.stringify({ at: new Date().toISOString() }), {
+    ...options,
+    contentType: 'application/json'
+  });
+}
+
+export async function isFinalized(id: string) {
+  const result = await get(`${PREFIX}${id}/finalized.json`, { access: 'private' });
+  return !!result && result.statusCode === 200;
+}
+
 export async function readSubmission(id: string): Promise<{ receivedAt: string; contact: TaxContact } | null> {
   const result = await get(json(id), { access: 'private' });
   return result && result.statusCode === 200 ? new Response(result.stream).json() : null;
