@@ -10,7 +10,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { leadSchema, leadTags } from '../lib/lead-magnets/lead';
 import { buildReportPdf } from '../lib/lead-magnets/report-pdf';
 import { UI } from '../lib/lead-magnets/i18n';
-import { GUIDES, MAGNET_ID, VERIFY, guideMetadata, guideReport, lookingPriority, type Block } from '../lib/lead-magnets/green-card-guide';
+import { GUIDES, MAGNET_ID, VERIFY, guideMetadata, guideReport, lookingPriority, storageKey, type Block } from '../lib/lead-magnets/green-card-guide';
 
 const en = GUIDES.en;
 const shape = (b: Block) => (typeof b === 'string' ? 'p' : `list${b.lead ? '+lead' : ''}:${b.list.length}`);
@@ -30,6 +30,7 @@ for (const g of Object.values(GUIDES)) {
 }
 for (const id of Object.keys(VERIFY)) assert.ok(en.sections.some((s) => s.id === id), `VERIFY key ${id} is not a chapter`);
 
+assert.equal(new Set(Object.values(GUIDES).map((g) => storageKey(g.lang))).size, Object.keys(GUIDES).length, 'each language unlocks on its own');
 assert.equal(lookingPriority('specific'), 'hot');
 assert.equal(lookingPriority('searching'), 'warm');
 assert.equal(lookingPriority(null), 'warm');
@@ -37,7 +38,7 @@ const lead = leadSchema.parse({
   magnetId: MAGNET_ID, firstName: 'Ana', email: 'ana@example.com', phone: '', smsConsent: false,
   tier: 'guide', score: null, priority: 'hot', flags: ['lang-es', 'looking-specific'], outputs: { language: 'es' }, attribution: {}
 });
-assert.deepEqual(leadTags(lead), ['lm:green-card-acquisition-guide', 'tier:guide', 'priority:hot', 'flag:lang-es', 'flag:looking-specific']);
+assert.deepEqual(leadTags(lead), ['lm:green-card-guide', 'tier:guide', 'priority:hot', 'lang:es', 'flag:looking-specific']);
 
 const md = process.argv.includes('--md');
 const imgs = { logoPng: new Uint8Array(readFileSync('public/img/kiba-logo.png')), photoJpg: new Uint8Array(readFileSync('public/advisors/img/michael-sylkatis.jpg')) };

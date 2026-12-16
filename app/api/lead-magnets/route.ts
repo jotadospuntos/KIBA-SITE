@@ -20,7 +20,7 @@ import { leadSchema, leadTags } from '@/lib/lead-magnets/lead';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-export const maxDuration = 30;
+export const maxDuration = 60; // Turnstile + up to 6 GHL calls, 5s each, then the Blob save
 
 const fail = (status: number, message: string) => NextResponse.json({ message }, { status });
 const errText = (e: unknown) => (e instanceof Error ? `${e.name}: ${e.message}` : 'unknown error');

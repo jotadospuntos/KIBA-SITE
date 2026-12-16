@@ -18,12 +18,13 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { track } from '@/lib/lead-magnets/track';
-import { card, eyebrow, primaryBtn, quietBtn } from './ui';
+import { card, eyebrow, primaryBtn, quietBtn, togglePick } from './ui';
 
 export type Option = { value: string; label: string; hint?: string };
 type Base = { id: string; title: string; help?: string };
 export type Question =
-  | (Base & { kind: 'single' | 'multi'; options: Option[] })
+  /* optional: Next works with nothing picked. exclusive: the 'multi' option that can't be combined. */
+  | (Base & { kind: 'single' | 'multi'; options: Option[]; optional?: boolean; exclusive?: string })
   | (Base & {
       kind: 'custom';
       render: (value: unknown, setValue: (v: unknown) => void) => ReactNode;
@@ -32,6 +33,7 @@ export type Question =
 export type Answers = Record<string, unknown>;
 
 function answered(q: Question, v: unknown) {
+  if (q.kind !== 'custom' && q.optional) return true;
   if (q.kind !== 'custom') return q.kind === 'single' ? typeof v === 'string' && v !== '' : Array.isArray(v) && v.length > 0;
   return q.isValid ? q.isValid(v) : v !== undefined && v !== '';
 }
@@ -40,6 +42,7 @@ export default function ToolShell({
   magnetId,
   label,
   questions,
+  tierOf,
   onComplete,
   finishLabel = 'See my results',
   initialAnswers = {},
@@ -48,6 +51,8 @@ export default function ToolShell({
   magnetId: string;
   label: string;
   questions: Question[];
+  /* The computed tier, for lm_complete. */
+  tierOf: (answers: Answers) => string;
   onComplete: (answers: Answers) => void;
   finishLabel?: string;
   initialAnswers?: Answers;
@@ -82,7 +87,7 @@ export default function ToolShell({
     if (!answered(q, value)) return;
     track('lm_step_complete', { magnet_id: magnetId, step: step + 1 });
     if (last) {
-      track('lm_complete', { magnet_id: magnetId });
+      track('lm_complete', { magnet_id: magnetId, tier: tierOf(answers) });
       onComplete(answers);
       return;
     }
@@ -124,6 +129,7 @@ export default function ToolShell({
         <motion.fieldset key={q.id} {...slide} className="m-0 min-w-0 border-0 p-0" aria-labelledby={`${q.id}-title`} aria-describedby={q.help ? `${q.id}-help` : undefined}>
           <h2 id={`${q.id}-title`} ref={headingRef} tabIndex={-1} className="m-0! mb-2! font-heading text-[22px]! font-semibold leading-snug text-ink outline-none sm:text-[26px]!">
             {q.title}
+            {q.kind !== 'custom' && q.optional && <span className="font-normal text-slate"> (optional)</span>}
           </h2>
           {q.help && (
             <p id={`${q.id}-help`} className="mb-5 text-[15px] leading-relaxed text-slate">
@@ -155,11 +161,7 @@ export default function ToolShell({
                         className="sr-only"
                         onChange={() =>
                           set(
-                            multi
-                              ? selected
-                                ? (value as string[]).filter((v) => v !== o.value)
-                                : [...(Array.isArray(value) ? value : []), o.value]
-                              : o.value
+                            multi ? togglePick(Array.isArray(value) ? value : [], o.value, q.exclusive) : o.value
                           )
                         }
                       />

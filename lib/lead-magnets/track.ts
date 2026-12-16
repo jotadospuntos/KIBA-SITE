@@ -2,7 +2,7 @@ import { toSlug } from './lead';
 import type { Attribution } from './lead';
 
 /*
- * Browser-only. Analytics events and first-touch attribution for lead magnets.
+ * Browser-only. Analytics events and per-tab attribution for lead magnets.
  *
  * Events go to what app/layout.tsx installs: GA4 (gtag) and the Meta Pixel.
  * Both skip /admin and may be blocked, hence the optional calls. There is no
@@ -40,24 +40,40 @@ export function track(event: LmEvent, params: { magnet_id: string; tier?: string
 const KEY = 'kiba-lm-attribution';
 const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'] as const;
 
-/* First touch per browser tab: the first page of the visit wins, so the UTMs
-   survive moving from a landing page to the tool. Call on page mount. */
+/*
+ * One tab's attribution. The session's first page and referrer are kept; a
+ * later link with its own ?ref= or UTMs replaces the old ones (latest wins).
+ * UTMs are replaced as a set: mixing two links' tags would describe a campaign
+ * that never ran. Pure, so scripts/test-lead-magnets.ts can check it.
+ */
+export function mergeAttribution(saved: Attribution | null, url: URL, referrer: string, now: string): Attribution {
+  const page = (url.pathname + url.search).slice(0, 500);
+  const base: Attribution = saved ?? { firstSeen: now, ...(referrer ? { referrer: referrer.slice(0, 500) } : {}) };
+  const next: Attribution = { ...base, firstLandingPage: base.firstLandingPage ?? base.landingPage ?? page, landingPage: page };
+
+  const ref = toSlug(url.searchParams.get('ref') ?? '');
+  if (ref) next.ref = ref;
+  const utms = UTM.flatMap((k) => {
+    const v = url.searchParams.get(k);
+    return v ? [[k, v.slice(0, 500)] as const] : [];
+  });
+  if (utms.length) {
+    for (const k of UTM) delete next[k];
+    Object.assign(next, Object.fromEntries(utms));
+  }
+  if (next.ref !== base.ref || UTM.some((k) => next[k] !== base[k])) next.lastSeen = now;
+  return next;
+}
+
+/* Reads, merges the current page in, and saves. Call on page mount and on submit. */
 export function captureAttribution(): Attribution {
+  let saved: Attribution | null = null;
   try {
-    const saved = sessionStorage.getItem(KEY);
-    if (saved) return JSON.parse(saved) as Attribution;
+    saved = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Attribution | null;
   } catch {
-    /* storage blocked: fall through and use this page */
+    /* storage blocked: use this page only */
   }
-  const q = new URLSearchParams(location.search);
-  const a: Attribution = { landingPage: (location.pathname + location.search).slice(0, 500), firstSeen: new Date().toISOString() };
-  for (const k of UTM) {
-    const v = q.get(k);
-    if (v) a[k] = v.slice(0, 500);
-  }
-  const ref = toSlug(q.get('ref') ?? '');
-  if (ref) a.ref = ref;
-  if (document.referrer) a.referrer = document.referrer.slice(0, 500);
+  const a = mergeAttribution(saved, new URL(location.href), document.referrer, new Date().toISOString());
   try {
     sessionStorage.setItem(KEY, JSON.stringify(a));
   } catch {

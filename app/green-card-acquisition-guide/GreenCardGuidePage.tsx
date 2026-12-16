@@ -22,19 +22,19 @@ import {
   FREE_SECTIONS,
   GUIDES,
   MAGNET_ID,
-  STORAGE_KEY,
   TIER,
   guideReport,
   lookingPriority,
+  storageKey,
   type GuideContent,
   type Looking
 } from '@/lib/lead-magnets/green-card-guide';
 
 type Saved = { unlocked: boolean; firstName: string };
 
-function readSaved(): Saved {
+function readSaved(lang: Lang): Saved {
   try {
-    const s = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<Saved>;
+    const s = JSON.parse(localStorage.getItem(storageKey(lang)) ?? '{}') as Partial<Saved>;
     return { unlocked: s.unlocked === true, firstName: typeof s.firstName === 'string' ? s.firstName : '' };
   } catch {
     return { unlocked: false, firstName: '' };
@@ -197,7 +197,7 @@ export default function GreenCardGuidePage({ lang }: { lang: Lang }) {
   /* null until mounted: the saved state only exists in the browser. */
   const [saved, setSaved] = useState<Saved | null>(null);
   const [justUnlocked, setJustUnlocked] = useState(false);
-  useEffect(() => setSaved(readSaved()), []);
+  useEffect(() => setSaved(readSaved(lang)), [lang]);
 
   return (
     <MagnetLanding
@@ -224,7 +224,7 @@ export default function GreenCardGuidePage({ lang }: { lang: Lang }) {
             onUnlock={(firstName) => {
               const s = { unlocked: true, firstName };
               try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+                localStorage.setItem(storageKey(lang), JSON.stringify(s));
               } catch {
                 /* private mode: the guide still opens for this visit */
               }

@@ -672,7 +672,7 @@ promoted on the homepage by `components/DscrPromo`.
   keyboard behavior exists once.
 
 - **The math is `lib/dscr/calc.ts`**, taken from the advisors' workbook ("Summary Template.xlsx"):
-  EBITDA = Net Income + Interest + Depreciation (**Gross Revenue is collected but NOT in the sum**),
+  EBITDA = Net Income + Interest + Depreciation + optional Amortization (**Gross Revenue is collected but NOT in the sum**),
   annual debt service = monthly payments x 12, DSCR = EBITDA / annual debt service (the **plain** figure). Checked by
   `npx tsx scripts/test-dscr.ts`.
 - **Decided by the business, don't "correct":** plain DSCR with **no x1.25 anywhere**, neither as
@@ -681,6 +681,9 @@ promoted on the homepage by `components/DscrPromo`.
   field per debt type (EIDL, SBA, Equipment, LOC, MCA) plus named "Other business loans" rows.
 - **No lender thresholds in the result** ("lenders want 1.25x"). That's a lending claim; the result
   copy only states the arithmetic until the business supplies bands.
+- **A DSCR is displayed floored, never rounded** (`formatDscr`), here and in every magnet, so 1.4999 can't
+  read "1.50x" beside a verdict that says it missed. The line hints are for the 2025 forms (1120-S net
+  income is **Line 22**; 21 is total deductions): re-check them when `taxYear` changes.
 - **"Need help?"** (slide 2) is a Base UI Popover that opens on hover AND on click/tap/Enter. Three
   options: check your statements, build the debt schedule first (`/debt-schedule`, new tab), have an
   advisor help (`/book-rr`). Inputs autosave to localStorage (`kiba-dscr-calculator`) so the
@@ -711,7 +714,9 @@ Shared pieces for ~10 calculators, assessments and guides. **Read
 - `lib/lead-magnets/`: the config holding every CONFIRM/VERIFY assumption, the lead schema and
   tags, analytics, the PDF.
 - `app/api/lead-magnets`: the one endpoint, which sends to GHL with the debt schedule's token.
-  Failures land on `/admin/failed-syncs`.
+  Failures land on `/admin/failed-syncs`. **A contact has ONE `priority:` tag, the highest ever earned**
+  (decided). Tag names and custom fields: FOUNDATION-NOTES. QA status and the GHL to-do list:
+  `docs/lead-magnets/QA-FIXES-NOTES.md`.
 
 **No email yet (decided):** the report unlocks on the page and downloads as a PDF built in the
 browser. The old `/lead-magnets/demo` page is deleted; `/bank-ready-score` (01) is now the example
@@ -725,10 +730,10 @@ human, and `/business-acquisitions` stays noindex). Math in `lib/lead-magnets/de
 (checked by `npx tsx scripts/test-deal-stress-test.ts`). **Decided by the human:** the 1.25x / 1.5x
 verdict (Pencils / Tight / Doesn't cash-flow) shows on the FREE teaser here, unlike
 `/dscr-calculator`; seller-note default 6% / 10 yr (`acquisition.sellerNoteRate/Years`, CONFIRM).
-Tier = verdict (`tier:pencils|tight|no-cashflow`, the handoff's `verdict:` tag), always
+Tier = verdict (tag `verdict:pencils|tight|no-cashflow`), always
 `priority:hot`; the LOI-stage answer goes in the note. The levers are a what-if on top of the
 result: they don't change what was submitted or the PDF. Its thank-you links to the Buyer's Checklist
-(08); the green-card guide (07) waits until it exists.
+(08); the unlocked results link to the green-card guide (07).
 
 **Built: `seller-financeability` (09)** at `/can-a-buyer-finance-your-business`, **noindex and
 unlinked until launch**. Shares the price solver with 06 (`lib/lead-magnets/price-solver.ts`); math in
@@ -744,8 +749,8 @@ acquisition-loans link).
 questions (5 pillars × 3, each 0–4, normalized to 100) plus an unscored timeline question; all data in
 `lib/lead-magnets/exit-readiness.ts` (`npx tsx scripts/test-exit-readiness.ts`). Score, tier and the
 five pillar bars are the free teaser; the top 3 moves (lowest-scoring ≤2, ties by pillar order) and
-pillar explanations are gated. **Decided by the human:** the timeline question is asked and tagged
-`flag:timeline-12mo|1-3yr|3yr-plus|unsure`; within 12 months → `priority:hot`, otherwise buyer-ready
+pillar explanations are gated. **Decided by the human:** the timeline question is asked, optional, and tagged
+`timeline:12mo|1-3yr|3yr-plus|unsure`; within 12 months → `priority:hot`, otherwise buyer-ready
 → warm, the rest → nurture. **Every answer option, move and pillar explanation is drafted and marked
 REVIEW for Michael**, as are the concentration % bands. Six monthly emails are drafted (not wired)
 in `docs/lead-magnets/content/10-emails.md`.
@@ -774,11 +779,10 @@ links the Bank-Ready Score (01).
 `/es/guia-compra-negocio-residentes`, **noindex and unlinked until launch**, with hreflang between them.
 The site's first i18n: copy in `lib/lead-magnets/green-card-guide/<lang>.ts`, the shared components'
 words in `lib/lead-magnets/i18n.ts` (each shared component takes `lang`, default `en`, so other
-magnets are unchanged). **Adding a language is content only:** a `<lang>.ts` with its `path`, its
+magnets are unchanged). Each language unlocks separately (the Spanish form is what sends `lang:es`). **Adding a language is content only:** a `<lang>.ts` with its `path`, its
 entry in `GUIDES` and in `UI`. Non-English guides are served by `app/[lang]/[slug]` from those paths
-(`dynamicParams = false`; static folders win over it). `lang` goes on the magnet's own sections, not
-`<html>`: the nav, footer and testimonials stay English (testimonials are verbatim). Tags:
-`flag:lang-en|es`, `flag:looking-specific|searching|learning` (specific = hot, else warm), tier
+(`dynamicParams = false`; static folders win over it). `lang` goes on the magnet's own sections and, after mount, on `<html>`: the nav, footer and testimonials stay English (testimonials are verbatim). Tags:
+`lang:en|es`, `flag:looking-specific|searching|learning` (specific = hot, else warm), tier
 `guide`. **All copy is REVIEW for Michael; every Spanish string (incl. the SMS consent) needs a native
 speaker; the `VERIFY` list is in the index file** and in `docs/lead-magnets/content/07-guide-*.md`,
 which are generated: `npx tsx scripts/test-green-card-guide.ts --md`. **Spanish contact (decided, placeholder):** the ES
@@ -790,7 +794,7 @@ guide like 07 (chapters 1–2 open), plus the five-question **Borrowing Decision
 localStorage `kiba-stewardship-guide`, never sent; downloads as a PDF, blank answers print as write-in
 lines; the blank one is asserted to be one page). **Workshop mode:** `?ref=<code>` listed in
 `WORKSHOP_GROUPS` shows "Shared with you by <group>" in the hero eyebrow; the `ref:<code>` tag comes
-from the shared attribution, so it's the first-touch ref of the tab. One sample entry
+from the shared attribution: the latest `?ref=` opened in the tab. One sample entry
 (`sample-fellowship`) until real groups are named. Tags: `flag:financing-0-3mo|later|no`, 0–3 months =
 `priority:warm`, everyone else nurture; tier `guide`. **All copy is REVIEW for Michael, who reviews it live.** The 7 placeholders were filled 2026-12-08 (by
 request): his note is drafted in his voice, the three scriptures are NKJV picks, and **the client
@@ -813,7 +817,7 @@ Math in `lib/lead-magnets/payment-relief.ts` (checked by `npx tsx scripts/test-p
 constants in `leadMagnetConfig.paymentRelief`. **Decided by the human:** daily x22 / weekly x4 (the
 site's MCA figures, not the handoff's 21.67/4.33); the 10% / 20% severity bands show on the free
 teaser; light inline debt rows (not the debt-schedule dialog) and a link to `/debt-schedule` instead
-of producing its PDF; 11% / 10 yr stays CONFIRM. Tier = severity (`tier:critical`), always
+of producing its PDF; 11% / 10 yr stays CONFIRM. Tier = severity (tag `severity:critical`), always
 `priority:hot` + `flag:mca`. The caveat (`CAVEAT`) must stay with every comparison, web and PDF.
 
 ## `/admin` + the database (steps 1–2 of 4 built)

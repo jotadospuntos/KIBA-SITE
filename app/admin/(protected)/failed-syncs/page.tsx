@@ -18,7 +18,7 @@ const KIND_LABEL: Record<SyncFailure['kind'], string> = {
   'lead-magnet': 'Lead magnet'
 };
 
-const STEP: Record<string, string> = { upsert: 'creating the contact', tag: 'adding the tag', note: 'adding the note' };
+const STEP: Record<string, string> = { upsert: 'creating the contact', tag: 'adding the tag', note: 'adding the note', fields: 'filling in the custom fields' };
 
 export default async function FailedSyncsPage({
   searchParams: searchParamsPromise

@@ -25,8 +25,12 @@ export const attributionSchema = z.object({
   utm_content: short.optional(),
   ref: slug.optional(),
   referrer: short.optional(),
+  /* The session's first magnet page, and the page the lead submitted on. */
+  firstLandingPage: short.optional(),
   landingPage: short.optional(),
-  firstSeen: short.optional()
+  /* When the session started, and when the current ref/UTMs arrived. */
+  firstSeen: short.optional(),
+  lastSeen: short.optional()
 });
 export type Attribution = z.infer<typeof attributionSchema>;
 
@@ -57,14 +61,30 @@ export type Lead = z.infer<typeof leadSchema>;
    can't add a bundle tag. GHL workflows use it to avoid sending twice. */
 const BUNDLES: Record<string, string[]> = { 'deal-stress-test': ['buyers-kit'] };
 
+/* Where a handoff's tag name differs from the magnet id or from tier:/flag:. */
+const MAGNET_TAG: Record<string, string> = { 'green-card-acquisition-guide': 'green-card-guide' };
+const TIER_PREFIX: Record<string, string> = {
+  'payment-relief-check': 'severity',
+  'deal-stress-test': 'verdict',
+  'seller-financeability': 'verdict'
+};
+export const tagMagnet = (magnetId: string) => MAGNET_TAG[magnetId] ?? magnetId;
+/* lang-es -> lang:es, timeline-12mo -> timeline:12mo, anything else -> flag:<flag>. */
+const flagTag = (f: string) => (/^(lang|timeline)-/.test(f) ? f.replace('-', ':') : `flag:${f}`);
+
+/* PRIORITIES is highest first. A contact keeps the highest priority any of
+   their submissions earned; lib/lead-magnets/ghl.ts removes the rest. */
+export const highestPriority = (tags: string[], own: Priority): Priority =>
+  PRIORITIES.find((p) => p === own || tags.includes(`priority:${p}`)) ?? own;
+
 /* The GHL tag convention (handoff 00, 2.4). */
 export function leadTags(lead: Lead): string[] {
   return [
-    `lm:${lead.magnetId}`,
+    `lm:${tagMagnet(lead.magnetId)}`,
     ...(BUNDLES[lead.magnetId] ?? []).map((b) => `lm:${b}`),
-    `tier:${lead.tier}`,
+    `${TIER_PREFIX[lead.magnetId] ?? 'tier'}:${lead.tier}`,
     `priority:${lead.priority}`,
-    ...lead.flags.map((f) => `flag:${f}`),
+    ...lead.flags.map(flagTag),
     ...(lead.attribution.ref ? [`ref:${lead.attribution.ref}`] : []),
     ...(lead.phone && lead.smsConsent ? ['sms:consented'] : [])
   ];

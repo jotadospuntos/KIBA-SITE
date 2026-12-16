@@ -45,6 +45,7 @@ import {
   annualDebtService,
   dscr,
   ebitda,
+  formatDscr,
   mcaMonthly,
   parseAmount,
   totalMonthlyPayments,
@@ -67,6 +68,7 @@ type FormState = {
   netIncome: string;
   interest: string;
   depreciation: string;
+  amortization: string;
   eidl: string;
   sba: string;
   equipment: string;
@@ -83,6 +85,7 @@ const EMPTY: FormState = {
   netIncome: '',
   interest: '',
   depreciation: '',
+  amortization: '',
   eidl: '',
   sba: '',
   equipment: '',
@@ -296,7 +299,9 @@ export default function DscrCalculator({
   taxYear?: number;
   debtScheduleHref?: string;
   advisorHref?: string;
-  /* The current result on a valid slide 2, else null. Flat, for the lead note. */
+  /* The current result once slide 2 has been reached, updated on every change on
+     either slide; null before that, while an amount is invalid, and after Start
+     over. Flat, for the lead note. */
   onResult?: (r: DscrResult | null) => void;
   /* Extra line under the result's CTA (the page's borrowing-power link). */
   resultAction?: ReactNode;
@@ -308,6 +313,7 @@ export default function DscrCalculator({
   const nextOtherId = useRef(2);
   const cardRef = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
+  const reachedResult = useRef(false);
 
   const prefersReduced = useReducedMotion();
   const animate = !prefersReduced || forceMotion;
@@ -352,13 +358,15 @@ export default function DscrCalculator({
     revenue: amountError(form.revenue),
     netIncome: amountError(form.netIncome, { required: true, allowNegative: true }),
     interest: amountError(form.interest),
-    depreciation: amountError(form.depreciation)
+    depreciation: amountError(form.depreciation),
+    amortization: amountError(form.amortization)
   };
   const slide1Valid = !Object.values(errors1).some(Boolean);
   const ebitdaValue = ebitda({
     netIncome: amount(form.netIncome),
     interest: amount(form.interest),
-    depreciation: amount(form.depreciation)
+    depreciation: amount(form.depreciation),
+    amortization: amount(form.amortization)
   });
 
   /* ----- slide 2 ----- */
@@ -391,7 +399,8 @@ export default function DscrCalculator({
 
   useEffect(() => {
     if (!onResult || !hydrated) return;
-    if (step !== 2 || !slide2Valid) return onResult(null);
+    if (step === 2) reachedResult.current = true;
+    if (!reachedResult.current || !slide1Valid || !slide2Valid) return onResult(null);
     onResult({
       ebitda: ebitdaValue,
       annualDebtService: annualDS,
@@ -400,6 +409,7 @@ export default function DscrCalculator({
         net_income: amount(form.netIncome),
         interest: amount(form.interest),
         depreciation: amount(form.depreciation),
+        amortization: amount(form.amortization),
         eidl_monthly: debts.eidl,
         sba_monthly: debts.sba,
         equipment_monthly: debts.equipment,
@@ -412,13 +422,13 @@ export default function DscrCalculator({
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- form covers every input
-  }, [hydrated, step, slide2Valid, form]);
+  }, [hydrated, step, slide1Valid, slide2Valid, form]);
 
   const shown = (key: string, error?: string) => (touched.has(key) ? error : undefined);
 
   function goTo(next: 1 | 2) {
     if (next === 2 && !slide1Valid) {
-      setTouched((t) => new Set([...t, 'revenue', 'netIncome', 'interest', 'depreciation']));
+      setTouched((t) => new Set([...t, 'revenue', 'netIncome', 'interest', 'depreciation', 'amortization']));
       const firstBad = (Object.keys(errors1) as (keyof typeof errors1)[]).find((k) => errors1[k]);
       if (firstBad) document.getElementById(`dscr-${firstBad}`)?.focus();
       return;
@@ -446,6 +456,7 @@ export default function DscrCalculator({
   }
 
   function startOver() {
+    reachedResult.current = false;
     setForm(EMPTY);
     nextOtherId.current = 2;
     setTouched(new Set());
@@ -533,7 +544,7 @@ export default function DscrCalculator({
               <MoneyField
                 id="dscr-netIncome"
                 label={`${taxYear} Net income`}
-                hint="1120-S Line 21 · Schedule C Line 31 · a loss is a negative number"
+                hint="1120-S Line 22 · Schedule C Line 31 · a loss is a negative number"
                 value={form.netIncome}
                 error={shown('netIncome', errors1.netIncome)}
                 onChange={set('netIncome')}
@@ -558,13 +569,22 @@ export default function DscrCalculator({
                   onChange={set('depreciation')}
                   onBlur={blurFormat('depreciation')}
                 />
+                <MoneyField
+                  id="dscr-amortization"
+                  label={<>Amortization <span className="font-normal text-slate">(optional)</span></>}
+                  hint="Form 4562 Line 44 · often part of “Other deductions”"
+                  value={form.amortization}
+                  error={shown('amortization', errors1.amortization)}
+                  onChange={set('amortization')}
+                  onBlur={blurFormat('amortization')}
+                />
               </div>
             </div>
 
             <div className="mt-6 flex items-center justify-between gap-4 rounded-[14px] bg-navy-deep px-5 py-4 text-white" aria-live="polite">
               <div>
                 <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-blue-soft">Your EBITDA</div>
-                <div className="text-[12.5px] text-white/60">Net income + interest + depreciation</div>
+                <div className="text-[12.5px] text-white/60">Net income + interest + depreciation + amortization</div>
               </div>
               <div className="font-heading text-[24px] font-semibold tabular-nums">{money(ebitdaValue)}</div>
             </div>
@@ -727,15 +747,15 @@ export default function DscrCalculator({
                 ) : (
                   <>
                     <div className="mt-1 font-heading text-[44px] font-semibold leading-none tabular-nums">
-                      {dscrValue.toFixed(2)}
+                      {formatDscr(dscrValue)}
                       <span className="text-[26px] text-blue-soft">x</span>
                     </div>
                     <p className="mt-3 text-[14.5px] leading-relaxed text-white/80">
                       {ebitdaValue <= 0
                         ? 'With EBITDA at or below zero, your earnings don’t cover your debt payments.'
                         : dscrValue >= 1
-                          ? `Your earnings cover your annual debt payments ${dscrValue.toFixed(2)} times over.`
-                          : `Your earnings cover ${Math.round(dscrValue * 100)}% of your annual debt payments.`}{' '}
+                          ? `Your earnings cover your annual debt payments ${formatDscr(dscrValue)} times over.`
+                          : `Your earnings cover ${Math.floor(dscrValue * 100 + 1e-9)}% of your annual debt payments.`}{' '}
                       EBITDA &divide; annual debt service.
                     </p>
                     <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">

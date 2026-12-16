@@ -16,13 +16,13 @@ hidden from screen readers). The two divs are keyed now.
 **Built:** 09 `seller-financeability` at `/can-a-buyer-finance-your-business` (noindex, unlinked),
 on MagnetLanding + ToolShell. **The acquisition math is shared:** `lib/lead-magnets/price-solver.ts`
 (`pmt`, `financeDeal`, `maxPrice`) is used by 06 and 09; tested by both scripts. Tiers
-`within | slightly-above | above | range-only`; timeline goes out as `flag:timeline-12mo|1-3yr|curious`
+`within | slightly-above | above | range-only`; timeline goes out as `timeline:12mo|1-3yr|curious`
 (hot / warm / nurture), plus `flag:declining`. `sellerCTA: 'partner-broker'` switches the unlock and
 thank-you copy and adds `flag:handoff-broker` (no separate form).
 
 **Built:** 10 `exit-readiness` at `/exit-readiness` (noindex, unlinked), on MagnetLanding + ToolShell:
 15 `single` questions whose option value is the index (0 = best, 4 points) plus a timeline question.
-Tiers `buyer-ready | close | build-value`; `flag:timeline-12mo|1-3yr|3yr-plus|unsure`, and 12mo is
+Tiers `buyer-ready | close | build-value`; `timeline:12mo|1-3yr|3yr-plus|unsure` (the question is optional), and 12mo is
 always `priority:hot`. Cross-links both ways with 09. The rendering mirrors 01 (score dial + pillar bars).
 
 **Built:** 08 `buyers-checklist` at `/buyers-checklist` (noindex, unlinked), the first **gated guide**:
@@ -77,7 +77,7 @@ belongs in the nav, in `lib/tools.ts`.
 | --- | --- | --- |
 | Config | `lib/lead-magnets/config.ts` | `leadMagnetConfig` (rates, DSCR, acquisition, `sellerCTA`, `bookingUrl`, `michaelVideos`), `DISCLAIMER`, `MICHAEL`. Every number is marked CONFIRM/VERIFY. **Never hard-code an assumption in a tool.** |
 | Landing template | `components/lead-magnets/MagnetLanding.tsx` | The whole page: the site hero (SplitText/HeroBlobs/HeroReveal, with the report mockup as the panel), Michael + Counter stats, the `#tool` section (your tool, via a `children(forceMotion)` render prop), testimonials, footer. Fires `lm_view` and captures attribution. |
-| ToolShell | `components/lead-magnets/ToolShell.tsx` | `questions: Question[]`, each `kind: 'single' \| 'multi'` (option cards) or `'custom'` (`render(value, setValue)` + `isValid`). Calls `onComplete(answers)`. One question per screen, a progress bar, and Back keeps answers. |
+| ToolShell | `components/lead-magnets/ToolShell.tsx` | `questions: Question[]`, each `kind: 'single' \| 'multi'` (option cards) or `'custom'` (`render(value, setValue)` + `isValid`). Options questions take `optional` and, for `multi`, `exclusive`. Calls `onComplete(answers)`. One question per screen, a progress bar, and Back keeps answers. |
 | ResultsGate | `components/lead-magnets/ResultsGate.tsx` | Props: `result` (magnetId, tier, score, priority, flags, outputs), `teaser`, `full`, `report`, `thankYou`. The teaser is free; the full report, PDF and ThankYouPanel come after capture. |
 | LeadCaptureForm | `components/lead-magnets/LeadCaptureForm.tsx` | Used by ResultsGate, and usable alone (gated guides). First name, email, optional phone, SMS consent (shown only with a phone, unchecked, optional), Turnstile. |
 | ThankYouPanel | `components/lead-magnets/ThankYouPanel.tsx` | Michael's video (`michaelVideos[magnetId]`) or a placeholder note card, the booking button, and a per-magnet secondary CTA. |
@@ -101,13 +101,24 @@ Helvetica only encodes WinAnsi: other characters are swapped (≈ → ~) or beco
 - Uses the same **Private Integration token** (`GHL_PRIVATE_TOKEN`) and location as the debt
   schedule (decided). Three calls: upsert by email (firstName, email, phone,
   `source: lead-magnet:<id>`), tags (a separate call, so existing tags survive), then a note.
-- **Tags:** `lm:<id>`, `tier:<tier>`, `priority:hot|warm|nurture`, `flag:<flag>` per flag,
-  `ref:<code>` from `?ref=`, and `sms:consented` when a phone was given with consent. Tier, flags
-  and ref are validated as slugs, so nothing a visitor types reaches a tag.
-- **Custom fields: none yet.** Each one has to be created in GHL first and its id added to
-  `ghl.ts`. Until then the **note** carries every `outputs` entry, the score, the tier, SMS
-  consent (with a timestamp) and attribution (UTMs, referrer, landing page, ref, first seen,
-  submitted). Keep `outputs` flat (≤60 keys, values ≤500 chars).
+- **Tags** (`leadTags()` in `lead.ts` owns the names; pages only send a tier and flags):
+  - `lm:<id>` (the green card guide is `lm:green-card-guide`), plus `lm:buyers-kit` with 06
+  - the result: `tier:<tier>`, except `severity:` for 03 and `verdict:` for 06 and 09
+  - `priority:hot|warm|nurture`, **exactly one per contact**: the highest any submission earned. `syncLead`
+    reads the contact's tags first and removes the others.
+  - `lang:en|es` (07), `timeline:12mo|1-3yr|curious` (09), `timeline:12mo|1-3yr|3yr-plus|unsure` (10)
+  - `flag:mca` (01, 03), `flag:over-leveraged` (02), `flag:apply-0-3mo|3-6mo|6mo-plus` (04),
+    `flag:financing-0-3mo|later|no` (05), `flag:looking-specific|searching|learning` (07),
+    `flag:stage-searching|evaluating|under-loi` (08), `flag:declining`, `flag:handoff-broker` (09, 10)
+  - `ref:<code>` from `?ref=`, and `sms:consented` when a phone was given with consent
+
+  Tier, flags and ref are validated as slugs, so nothing a visitor types reaches a tag.
+- **Custom fields:** `ghl-fields.ts` maps each magnet to its fields (last magnet / tier / score / date, plus
+  each tool's key number). They're sent last, and a field with no id is skipped.
+  `scripts/ghl-lead-fields.ts` creates and checks them (see `QA-FIXES-NOTES.md`). The **note** still carries every `outputs` entry,
+  SMS consent and attribution. Keep `outputs` flat (≤60 keys, values ≤500 chars).
+- **Attribution:** `mergeAttribution()` in `track.ts`. The session's first page is kept; a later link's
+  ref or UTMs win.
 - **Failure:** the visitor still gets their result. The lead is saved to private Blob
   (`lead-magnets/<uuid>/`) with a `ghl-failed.json` marker. It shows on `/admin/failed-syncs`
   with **Retry**, and the existing cleanup cron sweeps it after 45 days.
@@ -134,7 +145,7 @@ LinkedIn tag. Who fires each event:
 
 - `lm_view`: MagnetLanding
 - `lm_start`: the first answer
-- `lm_step_complete` (with `step`) and `lm_complete`: ToolShell
+- `lm_step_complete` (with `step`) and `lm_complete` (with the computed tier, via the required `tierOf` prop): ToolShell
 - `lm_gate_view` and `lm_pdf_download`: ResultsGate
 - `lm_lead_submit`: LeadCaptureForm
 - `lm_booking_click`: ThankYouPanel

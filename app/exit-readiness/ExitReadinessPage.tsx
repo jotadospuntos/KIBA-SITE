@@ -38,8 +38,10 @@ const QUESTIONS: Question[] = [
     help: PILLARS.find((p) => p.id === q.pillar)!.label,
     options: q.options.map((o, i) => ({ value: String(i), label: o.label }))
   })),
-  { id: 'timeline', kind: 'single', title: 'When might you want to sell?', options: TIMELINE }
+  { id: 'timeline', kind: 'single', title: 'When might you want to sell?', optional: true, options: TIMELINE }
 ];
+
+const toPicks = (a: Answers): ExitAnswers => Object.fromEntries(SCORED.map((q) => [q.id, Number(a[q.id])]));
 
 function ScoreDial({ score }: { score: number }) {
   const c = 2 * Math.PI * 52;
@@ -76,10 +78,10 @@ export default function ExitReadinessPage() {
     >
       {(forceMotion) => {
         if (!answers)
-          return <ToolShell magnetId={MAGNET_ID} label="Exit Readiness Scorecard" questions={QUESTIONS} onComplete={setAnswers} finishLabel="See my score" forceMotion={forceMotion} />;
+          return <ToolShell magnetId={MAGNET_ID} label="Exit Readiness Scorecard" tierOf={(a) => scoreExitReadiness(toPicks(a)).tier} questions={QUESTIONS} onComplete={setAnswers} finishLabel="See my score" forceMotion={forceMotion} />;
 
-        const picks: ExitAnswers = Object.fromEntries(SCORED.map((q) => [q.id, Number(answers[q.id])]));
-        const timeline = answers.timeline as Timeline;
+        const picks = toPicks(answers);
+        const timeline = answers.timeline as Timeline | undefined;
         const r = scoreExitReadiness(picks, timeline);
         const tier = TIERS[r.tier];
         const nextStep = broker
@@ -100,12 +102,12 @@ export default function ExitReadinessPage() {
           ]
         };
 
-        const outputs: Record<string, string | number> = { score: r.score, timeline };
+        const outputs: Record<string, string | number> = { score: r.score, timeline: timeline ?? 'Not answered' };
         for (const p of PILLARS) outputs[`pillar_${p.id}`] = `${r.pillars[p.id]} / ${PILLAR_MAX}`;
         r.moves.forEach((m, i) => (outputs[`move_${i + 1}`] = m));
         for (const q of SCORED) outputs[q.id] = q.options[picks[q.id]].label;
 
-        const flags = [`timeline-${timeline}`, ...(broker ? ['handoff-broker'] : [])];
+        const flags = [...(timeline ? [`timeline-${timeline}`] : []), ...(broker ? ['handoff-broker'] : [])];
         const h3 = 'm-0! mb-3! font-heading text-[20px]! font-semibold text-ink';
 
         return (

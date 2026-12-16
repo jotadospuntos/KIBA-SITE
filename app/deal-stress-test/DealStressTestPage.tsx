@@ -8,13 +8,15 @@
  */
 
 import { useMemo, useState, type ReactNode } from 'react';
+import { ArrowRight } from 'lucide-react';
 import MagnetLanding from '@/components/lead-magnets/MagnetLanding';
 import ResultsGate from '@/components/lead-magnets/ResultsGate';
 import ToolShell from '@/components/lead-magnets/ToolShell';
 import type { Answers, Question } from '@/components/lead-magnets/ToolShell';
 import { card, eyebrow, inputClass } from '@/components/lead-magnets/ui';
 import { Adorned } from '@/components/debt-schedule/fields';
-import { formatMoneyInput, parseNumber } from '@/lib/debt-schedule/format';
+import { formatDollarInput, parseNumber } from '@/lib/debt-schedule/format';
+import { floorDscr, formatDscr } from '@/lib/dscr/calc';
 import { leadMagnetConfig } from '@/lib/lead-magnets/config';
 import type { Report } from '@/lib/lead-magnets/lead';
 import { unlockChecklist } from '@/lib/lead-magnets/buyers-checklist';
@@ -35,7 +37,7 @@ type Form = Record<string, string | boolean>;
 const num = (s: unknown) => (typeof s === 'string' ? parseNumber(s) : NaN);
 const opt = (s: unknown) => (typeof s !== 'string' || s.trim() === '' ? 0 : num(s)); // blank optional = 0
 const usd = (n: number) => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
-const x = (d: number | null) => (d === null ? 'n/a' : `${d.toFixed(2)}x`);
+const x = (d: number | null) => (d === null ? 'n/a' : `${formatDscr(d)}x`);
 const label = 'mb-1.5 block font-sans text-[13.5px] font-semibold text-ink';
 const hint = 'mb-1.5 text-[13px] leading-snug text-slate';
 
@@ -43,7 +45,7 @@ function MoneyInput({ id, value, onChange }: { id: string; value: string; onChan
   return (
     <Adorned symbol="$" side="left">
       <input id={id} inputMode="decimal" autoComplete="off" className={`${inputClass} pl-8`} value={value}
-        onChange={(e) => onChange(e.target.value)} onBlur={(e) => onChange(formatMoneyInput(e.target.value))} />
+        onChange={(e) => onChange(e.target.value)} onBlur={(e) => onChange(formatDollarInput(e.target.value))} />
     </Adorned>
   );
 }
@@ -184,7 +186,7 @@ const QUESTIONS: Question[] = [
 ];
 
 const INITIAL: Answers = {
-  you: { salary: formatMoneyInput(String(A.defaultBuyerSalary)), downMode: 'pct', downPct: String(A.defaultDownPaymentPct * 100) },
+  you: { salary: formatDollarInput(String(A.defaultBuyerSalary)), downMode: 'pct', downPct: String(A.defaultDownPaymentPct * 100) },
   extras: { noteRate: String(A.sellerNoteRate * 100), noteYears: String(A.sellerNoteYears) }
 };
 
@@ -285,7 +287,7 @@ export default function DealStressTestPage() {
     >
       {(forceMotion) => {
         if (!answers)
-          return <ToolShell magnetId={MAGNET_ID} label="Deal Stress Test" questions={QUESTIONS} initialAnswers={INITIAL} onComplete={setAnswers} finishLabel="Stress-test it" forceMotion={forceMotion} />;
+          return <ToolShell magnetId={MAGNET_ID} label="Deal Stress Test" tierOf={(a) => stressTest(toDeal(a)).verdict} questions={QUESTIONS} initialAnswers={INITIAL} onComplete={setAnswers} finishLabel="Stress-test it" forceMotion={forceMotion} />;
 
         const deal = toDeal(answers);
         const r = stressTest(deal);
@@ -352,7 +354,7 @@ export default function DealStressTestPage() {
           capexReserve: Math.round(deal.capex),
           seniorLoan: Math.round(r.seniorLoan),
           annualDebtService: Math.round(r.annualDebtService),
-          dscr: r.dscr === null ? 'n/a' : Math.round(r.dscr * 100) / 100,
+          dscr: r.dscr === null ? 'n/a' : floorDscr(r.dscr),
           cashLeftAfterDebt: Math.round(r.cashLeftAfterDebt),
           healthyPrice: healthy ?? 'none',
           comfortablePrice: comfortable ?? 'none',
@@ -362,7 +364,7 @@ export default function DealStressTestPage() {
 
         return (
           <ResultsGate
-            result={{ magnetId: MAGNET_ID, tier: r.verdict, score: r.dscr === null ? null : Math.round(r.dscr * 100) / 100, priority: 'hot', flags: [], outputs }}
+            result={{ magnetId: MAGNET_ID, tier: r.verdict, score: r.dscr === null ? null : floorDscr(r.dscr), priority: 'hot', flags: [], outputs }}
             unlockLabel="Unlock my full breakdown + the Buyer’s Kit"
             /* The Buyer's Kit: this unlock also opens /buyers-checklist in this browser
                (the lm:buyers-kit tag is added server-side, in leadTags). */
@@ -390,6 +392,13 @@ export default function DealStressTestPage() {
                   {numbers.map(([k, v]) => <Stat key={k} k={k} v={v} />)}
                 </dl>
                 <Levers deal={deal} />
+                <div className="rounded-[14px] bg-blue/5 p-5 ring-1 ring-blue/30">
+                  <h3 className="m-0! font-heading text-[17px]! font-semibold text-ink">Permanent resident?</h3>
+                  <p className="mt-2 mb-3 text-[15px] leading-relaxed text-ink">We have acquisition financing options for you.</p>
+                  <a href="/green-card-acquisition-guide" className="inline-flex items-center gap-1.5 font-semibold text-blue! underline">
+                    Read the guide for green card holders <ArrowRight className="size-4" aria-hidden="true" />
+                  </a>
+                </div>
                 <p className="m-0 text-[13.5px] text-slate">{ASSUMPTIONS}</p>
               </div>
             }
@@ -397,7 +406,6 @@ export default function DealStressTestPage() {
             thankYou={{
               bookLabel: 'Talk through this deal with Michael',
               note: 'A deal that pencils on paper still has to get through underwriting. On a short call I’ll walk through your numbers with you and tell you honestly where a lender will push.',
-              // shortcut: the green-card guide (07) isn't built; link it here when it is.
               secondary: { label: 'Open your Buyer’s Checklist', href: '/buyers-checklist' }
             }}
           />

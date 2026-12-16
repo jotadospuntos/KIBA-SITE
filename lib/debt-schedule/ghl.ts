@@ -38,7 +38,7 @@ export const GHL_TAG = 'Debt Schedule Submitted';
 
 export class GhlError extends Error {
   constructor(
-    public stage: 'upsert' | 'tag' | 'note',
+    public stage: 'upsert' | 'tag' | 'note' | 'fields',
     public status: number
   ) {
     /* Status only: GHL's error bodies can echo the submitted contact back. */
@@ -47,17 +47,17 @@ export class GhlError extends Error {
   }
 }
 
-/* Exported for lib/tax-returns/ghl.ts, which uses the same conventions. */
-export async function ghl(stage: GhlError['stage'], path: string, body: unknown) {
+/* Exported for lib/tax-returns/ghl.ts and lib/lead-magnets/ghl.ts, which use the same conventions. */
+export async function ghl(stage: GhlError['stage'], path: string, body?: unknown, method: 'GET' | 'POST' | 'PUT' | 'DELETE' = 'POST') {
   const res = await fetch(`${BASE}${path}`, {
-    method: 'POST',
+    method,
     headers: {
       Authorization: `Bearer ${secret('GHL_PRIVATE_TOKEN')}`,
       Version: '2021-07-28',
       'Content-Type': 'application/json',
       Accept: 'application/json'
     },
-    body: JSON.stringify(body),
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     // Up to three calls run after the submission is saved, inside a 30s function limit.
     signal: AbortSignal.timeout(5000)
   });

@@ -13,7 +13,7 @@ import ToolShell from '@/components/lead-magnets/ToolShell';
 import type { Answers, Question } from '@/components/lead-magnets/ToolShell';
 import { card, eyebrow, inputClass } from '@/components/lead-magnets/ui';
 import { Adorned } from '@/components/debt-schedule/fields';
-import { formatMoneyInput, parseNumber } from '@/lib/debt-schedule/format';
+import { formatDollarInput, parseNumber } from '@/lib/debt-schedule/format';
 import { leadMagnetConfig } from '@/lib/lead-magnets/config';
 import type { Report } from '@/lib/lead-magnets/lead';
 import {
@@ -50,7 +50,7 @@ function Money({ f, set, k, title, help, optional, disabled }: { f: Form; set: (
       {help && <p className={hint}>{help}</p>}
       <Adorned symbol="$" side="left">
         <input id={`sf-${k}`} inputMode="decimal" autoComplete="off" disabled={disabled} className={`${inputClass} pl-8 disabled:opacity-50`} value={(f[k] as string) ?? ''}
-          onChange={(e) => set(k, e.target.value)} onBlur={(e) => set(k, formatMoneyInput(e.target.value))} />
+          onChange={(e) => set(k, e.target.value)} onBlur={(e) => set(k, formatDollarInput(e.target.value))} />
       </Adorned>
     </div>
   );
@@ -178,6 +178,16 @@ const Stat = ({ k, v }: { k: string; v: string }) => (
   </div>
 );
 
+function toInput(answers: Answers) {
+  const a = answers.asking as Form, s = answers.sde as Form, re = (answers.re ?? {}) as Form;
+  return {
+    askingPrice: a.unsure === true ? null : num(a.price),
+    sde: [s.y1, s.y2, s.y3].filter((y) => !blank(y)).map(num),
+    trend: answers.trend as Trend,
+    realEstate: re.included === true ? num(re.value) : 0
+  };
+}
+
 export default function SellerFinanceabilityPage() {
   const [answers, setAnswers] = useState<Answers | null>(null);
 
@@ -197,15 +207,11 @@ export default function SellerFinanceabilityPage() {
     >
       {(forceMotion) => {
         if (!answers)
-          return <ToolShell magnetId={MAGNET_ID} label="Seller Financeability Check" questions={QUESTIONS} onComplete={setAnswers} finishLabel="Check my business" forceMotion={forceMotion} />;
+          return <ToolShell magnetId={MAGNET_ID} label="Seller Financeability Check" tierOf={(a) => financeability(toInput(a)).verdict} questions={QUESTIONS} onComplete={setAnswers} finishLabel="Check my business" forceMotion={forceMotion} />;
 
-        const a = answers.asking as Form, s = answers.sde as Form, re = (answers.re ?? {}) as Form;
-        const trend = answers.trend as Trend;
+        const { askingPrice, sde, trend, realEstate } = toInput(answers);
         const timeline = answers.timeline as Timeline;
         const industry = (answers.industry as string) || '';
-        const askingPrice = a.unsure === true ? null : num(a.price);
-        const sde = [s.y1, s.y2, s.y3].filter((y) => !blank(y)).map(num);
-        const realEstate = re.included === true ? num(re.value) : 0;
         const r = financeability({ askingPrice, sde, trend, realEstate });
         const line = verdictLine(r, trend);
 
@@ -266,12 +272,11 @@ export default function SellerFinanceabilityPage() {
           assumptions: ASSUMPTIONS
         };
 
-        // shortcut: GHL tags come out as tier:<verdict> and flag:timeline-<x> (the shared tag convention), not the handoff's verdict:/timeline: prefixes.
         const flags = [`timeline-${timeline}`, ...(trend === 'declining' ? ['declining'] : []), ...(broker ? ['handoff-broker'] : [])];
 
         return (
           <ResultsGate
-            result={{ magnetId: MAGNET_ID, tier: r.verdict, score: r.priceHigh, priority: PRIORITY[timeline], flags, outputs }}
+            result={{ magnetId: MAGNET_ID, tier: r.verdict, score: null, priority: PRIORITY[timeline], flags, outputs }}
             unlockLabel={broker ? 'Get my report + a broker introduction' : 'Get my full Financeability Report'}
             teaser={
               <div className={card}>

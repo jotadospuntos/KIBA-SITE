@@ -9,6 +9,9 @@ import { leadSchema, leadTags, toSlug } from '../lib/lead-magnets/lead';
 import { buildReportPdf } from '../lib/lead-magnets/report-pdf';
 import { ITEM_COUNT, SECTIONS, checklistReport, stagePriority } from '../lib/lead-magnets/buyers-checklist';
 import * as sba from '../lib/lead-magnets/sba-roadmap';
+import { mergeAttribution } from '../lib/lead-magnets/track';
+import { togglePick } from '../components/lead-magnets/ui';
+import { formatDollarInput, formatMoneyInput } from '../lib/debt-schedule/format';
 import { PDFDocument } from 'pdf-lib';
 
 const good = {
@@ -29,7 +32,7 @@ const lead = leadSchema.parse(good);
 assert.deepEqual(leadTags(lead), ['lm:bank-ready-score', 'tier:almost-there', 'priority:warm', 'flag:mca', 'ref:rivenway', 'sms:consented']);
 assert.deepEqual(leadTags({ ...lead, phone: '', flags: [], attribution: {} }), ['lm:bank-ready-score', 'tier:almost-there', 'priority:warm']);
 // The Buyer's Kit: a Deal Stress Test lead also gets lm:buyers-kit (handoff 08).
-assert.deepEqual(leadTags({ ...lead, magnetId: 'deal-stress-test', tier: 'pencils', phone: '', flags: [], attribution: {} }), ['lm:deal-stress-test', 'lm:buyers-kit', 'tier:pencils', 'priority:warm']);
+assert.deepEqual(leadTags({ ...lead, magnetId: 'deal-stress-test', tier: 'pencils', phone: '', flags: [], attribution: {} }), ['lm:deal-stress-test', 'lm:buyers-kit', 'verdict:pencils', 'priority:warm']);
 assert.equal(stagePriority('under-loi'), 'hot');
 assert.equal(stagePriority('searching'), 'warm');
 assert.equal(stagePriority(null), 'warm');
@@ -39,6 +42,34 @@ assert.equal(sba.timingPriority('6mo-plus'), 'warm');
 assert.equal(sba.timingPriority(null), 'warm');
 assert.equal(new Set(sba.SECTIONS.flatMap((s) => s.items.map((i) => i.id))).size, sba.ITEM_COUNT, 'SBA checklist item ids must be unique');
 assert.equal(sba.STAGES.length, 7);
+
+// Attribution: a ?ref= link counts whether or not it's the tab's first page (QA #4).
+const u = (p: string) => new URL(p, 'https://kibadvisors.com');
+const first = mergeAttribution(null, u('/stewardship-guide'), 'https://google.com/', 't1');
+assert.deepEqual(first, { firstSeen: 't1', referrer: 'https://google.com/', firstLandingPage: '/stewardship-guide', landingPage: '/stewardship-guide' });
+const later = mergeAttribution(first, u('/stewardship-guide?ref=sample-fellowship'), '', 't2');
+assert.equal(later.ref, 'sample-fellowship');
+assert.deepEqual([later.firstSeen, later.lastSeen, later.firstLandingPage], ['t1', 't2', '/stewardship-guide']);
+assert.equal(mergeAttribution(null, u('/stewardship-guide?ref=sample-fellowship'), '', 't1').ref, 'sample-fellowship');
+const onward = mergeAttribution(later, u('/bank-ready-score'), '', 't3');
+assert.deepEqual([onward.ref, onward.lastSeen, onward.landingPage, onward.firstLandingPage], ['sample-fellowship', 't2', '/bank-ready-score', '/stewardship-guide']);
+// UTMs replace as a set; a ref arriving with none leaves them alone.
+const ad = mergeAttribution(null, u('/a?utm_source=facebook&utm_campaign=spring'), '', 't1');
+assert.deepEqual([mergeAttribution(ad, u('/a?utm_source=google'), '', 't2')].map((x) => [x.utm_source, x.utm_campaign]), [['google', undefined]]);
+assert.equal(mergeAttribution(ad, u('/a?ref=x'), '', 't2').utm_source, 'facebook');
+// A tab opened before this change stored only landingPage: that was the first page.
+assert.equal(mergeAttribution({ landingPage: '/old', firstSeen: 't0' }, u('/new'), '', 't1').firstLandingPage, '/old');
+assert.equal(leadSchema.safeParse({ ...good, attribution: onward }).success, true);
+
+// "No business debt" can't sit beside another payment type (QA #12).
+assert.deepEqual(togglePick(['weekly', 'daily'], 'none', 'none'), ['none']);
+assert.deepEqual(togglePick(['none'], 'weekly', 'none'), ['weekly']);
+assert.deepEqual(togglePick(['monthly'], 'weekly', 'none'), ['monthly', 'weekly']);
+assert.deepEqual(togglePick(['monthly', 'weekly'], 'weekly', 'none'), ['monthly']);
+
+// Whole dollars show no cents in the magnets; the debt schedule always shows them (QA #16).
+assert.deepEqual(['80000', '1234.5', '', 'abc', '$1,500.00'].map(formatDollarInput), ['80,000', '1,234.50', '', '', '1,500']);
+assert.equal(formatMoneyInput('80000'), '80,000.00');
 
 // Anything that becomes a tag must be a slug.
 assert.equal(leadSchema.safeParse({ ...good, tier: 'Almost There' }).success, false);
