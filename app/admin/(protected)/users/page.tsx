@@ -13,10 +13,11 @@ const smallButton =
   'rounded-md px-3 py-1.5 text-sm font-medium ring-1 ring-line hover:bg-ivory focus-visible:outline-2 focus-visible:outline-blue';
 
 export default async function UsersPage({
-  searchParams
+  searchParams: searchParamsPromise
 }: {
-  searchParams: Record<string, string | string[] | undefined>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const searchParams = await searchParamsPromise;
   const me = await requireAdminUser('admin');
   const users = await db().select().from(adminUsers).orderBy(asc(adminUsers.email));
   const ok = typeof searchParams.ok === 'string' ? searchParams.ok : null;

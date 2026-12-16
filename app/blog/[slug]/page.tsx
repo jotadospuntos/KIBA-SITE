@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import PostPage from '../PostPage';
-import { BLOG_REVALIDATE_SECONDS, getPublishedPost, listPublishedPosts } from '@/lib/blog/queries';
+import { getPublishedPost, listPublishedPosts } from '@/lib/blog/queries';
 
 /*
  * /blog/<slug> — one dynamic route for every article. Posts come from the
@@ -13,14 +13,15 @@ import { BLOG_REVALIDATE_SECONDS, getPublishedPost, listPublishedPosts } from '@
  * An unknown, draft or not-yet-due slug 404s.
  */
 
-export const revalidate = BLOG_REVALIDATE_SECONDS;
+export const revalidate = 300; // = BLOG_REVALIDATE_SECONDS; Next needs a literal here
 
 export async function generateStaticParams() {
   return (await listPublishedPosts()).map((post) => ({ slug: post.slug }));
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const post = await getPublishedPost(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const post = await getPublishedPost(slug);
   if (!post) return {};
 
   const url = `/blog/${post.slug}`;
@@ -44,8 +45,9 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
-export default async function Page({ params }: { params: { slug: string } }) {
-  const post = await getPublishedPost(params.slug);
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const post = await getPublishedPost(slug);
   if (!post) notFound();
   /* "More from the blog": the four most recent others. */
   const others = (await listPublishedPosts()).filter((p) => p.slug !== post.slug).slice(0, 4);

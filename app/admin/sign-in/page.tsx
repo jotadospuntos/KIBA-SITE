@@ -22,10 +22,11 @@ const ERRORS: Record<string, string> = {
 };
 
 export default async function SignInPage({
-  searchParams
+  searchParams: searchParamsPromise
 }: {
-  searchParams: Record<string, string | string[] | undefined>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const searchParams = await searchParamsPromise;
   const callbackUrl = safeCallback(searchParams.callbackUrl);
 
   /* Already signed in AND still on the allowlist → straight through. Checking

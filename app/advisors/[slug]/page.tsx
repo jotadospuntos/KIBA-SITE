@@ -17,8 +17,9 @@ export function generateStaticParams() {
   return ADVISORS.map((advisor) => ({ slug: advisor.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const advisor = getAdvisor(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const advisor = getAdvisor(slug);
   if (!advisor) return {};
 
   const url = `/advisors/${advisor.slug}`;
@@ -38,7 +39,8 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function Page({ params }: { params: { slug: string } }) {
-  if (!getAdvisor(params.slug)) notFound();
-  return <AdvisorPage slug={params.slug} />;
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  if (!getAdvisor(slug)) notFound();
+  return <AdvisorPage slug={slug} />;
 }

@@ -22,8 +22,9 @@ export function generateStaticParams() {
   return [...PROGRAMS, ...UNLISTED_PROGRAMS].map((program) => ({ slug: program.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const program = getProgram(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const program = getProgram(slug);
   if (!program) return {};
 
   const url = `/capital-solutions/${program.slug}`;
@@ -46,11 +47,12 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   };
 }
 
-export default function Page({ params }: { params: { slug: string } }) {
-  if (!getProgram(params.slug)) notFound();
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  if (!getProgram(slug)) notFound();
 
   /* Pass the slug, not the Program - `icon` is a Lucide component and a server
      component can only hand serializable props to a client one. See the note in
      ../ProgramPage.tsx. */
-  return <ProgramPage slug={params.slug} />;
+  return <ProgramPage slug={slug} />;
 }

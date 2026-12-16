@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import BlogIndexPage from './BlogIndexPage';
-import { BLOG_REVALIDATE_SECONDS, listPublishedPosts } from '@/lib/blog/queries';
+import { listPublishedPosts } from '@/lib/blog/queries';
 
 /*
  * /blog — post index. Server component for the metadata and the data; the page
@@ -10,7 +10,7 @@ import { BLOG_REVALIDATE_SECONDS, listPublishedPosts } from '@/lib/blog/queries'
  * Static, refreshed by the dashboard on every save (revalidateBlog) and every
  * five minutes regardless, which is what lets a scheduled post appear on time.
  */
-export const revalidate = BLOG_REVALIDATE_SECONDS;
+export const revalidate = 300; // = BLOG_REVALIDATE_SECONDS; Next needs a literal here
 
 export const metadata: Metadata = {
   title: 'Blog — Kingdom Impact Business Advisors',

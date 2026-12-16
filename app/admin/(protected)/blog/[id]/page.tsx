@@ -9,10 +9,11 @@ import { blogPosts } from '@/lib/db/schema';
 import { editorOptions } from '../editor-data';
 
 /* /admin/blog/<id> — edit one post. */
-export default async function EditPostPage({ params }: { params: { id: string } }) {
+export default async function EditPostPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireAdminUser('editor');
-  if (!z.uuid().safeParse(params.id).success) notFound();
-  const [row] = await db().select().from(blogPosts).where(eq(blogPosts.id, params.id)).limit(1);
+  const { id } = await params;
+  if (!z.uuid().safeParse(id).success) notFound();
+  const [row] = await db().select().from(blogPosts).where(eq(blogPosts.id, id)).limit(1);
   if (!row) notFound();
   const { categories, authors } = await editorOptions();
   return (

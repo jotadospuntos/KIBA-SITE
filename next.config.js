@@ -6,18 +6,11 @@ const nextConfig = {
   // are served by the CDN and are NOT bundled into serverless functions by
   // default, so without this the route would 500 on Vercel with ENOENT
   // while working fine locally.
-  experimental: {
-    outputFileTracingIncludes: {
-      '/api/debt-schedule': ['./public/templates/business-debt-schedule.pdf'],
-    },
+  outputFileTracingIncludes: {
+    '/api/debt-schedule': ['./public/templates/business-debt-schedule.pdf'],
   },
 
-  // --- Phase 1 of the Next.js migration ---
-  // Every page below is still the original static HTML file, now living under
-  // public/legacy/. These rewrites make it so the *browser URL* stays exactly
-  // the same as before, while Next quietly serves the untouched legacy file
-  // underneath. As each page gets rebuilt as a real app/ route, delete its
-  // entry here and its file under public/legacy/.
+  // The migration is done; /v2 is the only legacy file still served.
   async rewrites() {
     return [
       // The original static redesign draft. The React port of this page is now

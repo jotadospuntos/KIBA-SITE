@@ -1,15 +1,15 @@
-import { list } from '@vercel/blob';
 import { handleUpload } from '@vercel/blob/client';
 import type { HandleUploadBody } from '@vercel/blob/client';
 import { NextResponse } from 'next/server';
-import { FILE_PATH, MAX_FILE_BYTES, MAX_FILES, PREFIX } from '@/lib/tax-returns/constants';
+import { FILE_PATH, MAX_FILE_BYTES, MAX_FILES } from '@/lib/tax-returns/constants';
+import { claimSlot } from '@/lib/tax-returns/storage';
 import { verifyTicket } from '@/lib/tax-returns/signed-link';
 
 /*
  * POST /api/tax-returns/upload — issues a Vercel Blob client-upload token for
  * ONE file. Only with a valid upload ticket (clientPayload), only into that
  * ticket's own folder, only application/pdf, only up to MAX_FILE_BYTES, and
- * only while the folder holds fewer than MAX_FILES. Without the ticket this
+ * one token per file slot 1..MAX_FILES (safeFileName's index prefix). Without the ticket this
  * would let anyone write into our Blob store.
  *
  * No onUploadCompleted: the client calls /finalize itself once every file is up.
@@ -29,8 +29,9 @@ export async function POST(request: Request) {
         const id = verifyTicket(clientPayload);
         const match = FILE_PATH.exec(pathname);
         if (!id || !match || match[1] !== id) throw new Error('Upload not authorised');
-        const existing = await list({ prefix: `${PREFIX}${id}/files/`, limit: MAX_FILES });
-        if (existing.blobs.length >= MAX_FILES) throw new Error('Too many files');
+        const slot = parseInt(match[2], 10);
+        if (!(slot >= 1 && slot <= MAX_FILES)) throw new Error('Too many files');
+        await claimSlot(id, slot);
         return {
           allowedContentTypes: ['application/pdf'],
           maximumSizeInBytes: MAX_FILE_BYTES,

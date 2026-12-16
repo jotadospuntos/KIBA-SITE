@@ -21,10 +21,11 @@ const KIND_LABEL: Record<SyncFailure['kind'], string> = {
 const STEP: Record<string, string> = { upsert: 'creating the contact', tag: 'adding the tag', note: 'adding the note' };
 
 export default async function FailedSyncsPage({
-  searchParams
+  searchParams: searchParamsPromise
 }: {
-  searchParams: Record<string, string | string[] | undefined>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const searchParams = await searchParamsPromise;
   await requireAdminUser('admin');
   const ok = typeof searchParams.ok === 'string' ? searchParams.ok : null;
   const error = typeof searchParams.error === 'string' ? searchParams.error : null;

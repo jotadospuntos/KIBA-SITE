@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import type { NextRequest } from 'next/server';
 import { RETENTION_DAYS } from '@/lib/debt-schedule/constants';
 import { secret } from '@/lib/debt-schedule/env';
@@ -30,7 +31,9 @@ export async function GET(req: NextRequest) {
     console.error('[debt-schedule] cleanup - CRON_SECRET is not set');
     return new Response('Not configured', { status: 500 });
   }
-  if (req.headers.get('authorization') !== expected) return new Response('Unauthorized', { status: 401 });
+  const given = Buffer.from(req.headers.get('authorization') ?? '');
+  const want = Buffer.from(expected);
+  if (given.length !== want.length || !timingSafeEqual(given, want)) return new Response('Unauthorized', { status: 401 });
 
   try {
     const removed = (await deleteExpired()) + (await deleteExpired(FUNDING_PREFIX)) + (await deleteExpired(TAX_PREFIX)) +
