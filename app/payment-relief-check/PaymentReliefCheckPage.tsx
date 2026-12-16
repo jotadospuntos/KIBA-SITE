@@ -14,7 +14,7 @@ import ToolShell from '@/components/lead-magnets/ToolShell';
 import type { Answers, Question } from '@/components/lead-magnets/ToolShell';
 import { card, eyebrow, inputClass, quietBtn } from '@/components/lead-magnets/ui';
 import { Adorned } from '@/components/debt-schedule/fields';
-import { formatMoneyInput, parseNumber } from '@/lib/debt-schedule/format';
+import { formatDollarInput, parseNumber } from '@/lib/debt-schedule/format';
 import type { Report } from '@/lib/lead-magnets/lead';
 import { TESTIMONIALS } from '@/lib/testimonials';
 import {
@@ -61,7 +61,7 @@ function MoneyInput({ id, value, onChange }: { id: string; value: string; onChan
         className={`${inputClass} pl-8`}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        onBlur={(e) => onChange(formatMoneyInput(e.target.value))}
+        onBlur={(e) => onChange(formatDollarInput(e.target.value))}
       />
     </Adorned>
   );
@@ -205,7 +205,7 @@ export default function PaymentReliefCheckPage() {
     >
       {(forceMotion) => {
         if (!answers)
-          return <ToolShell magnetId={MAGNET_ID} label="Payment Relief Check" questions={QUESTIONS} initialAnswers={{ debts: [newRow()] }} onComplete={setAnswers} finishLabel="See my monthly cost" forceMotion={forceMotion} />;
+          return <ToolShell magnetId={MAGNET_ID} label="Payment Relief Check" tierOf={(a) => paymentRelief(amount(a.revenue), toRows(a.debts as RowInput[])).severity} questions={QUESTIONS} initialAnswers={{ debts: [newRow()] }} onComplete={setAnswers} finishLabel="See my monthly cost" forceMotion={forceMotion} />;
 
         const revenue = amount(answers.revenue);
         const rows = toRows(answers.debts as RowInput[]);

@@ -7,6 +7,8 @@ import {
   annualDebtService,
   dscr,
   ebitda,
+  floorDscr,
+  formatDscr,
   mcaMonthly,
   parseAmount,
   totalMonthlyPayments,
@@ -18,6 +20,13 @@ const none: DebtInput = { eidl: 0, sba: 0, equipment: 0, lineOfCredit: 0, mca: 0
 // EBITDA = Net Income + Interest + Depreciation; Gross Revenue is ignored.
 assert.equal(ebitda({ grossRevenue: 1_000_000, netIncome: 60_000, interest: 25_000, depreciation: 35_000 }), 120_000);
 assert.equal(ebitda({ netIncome: -10_000, interest: 4_000, depreciation: 1_000 }), -5_000);
+
+// Amortization is an optional add-back.
+assert.equal(ebitda({ netIncome: 60_000, interest: 25_000, depreciation: 35_000, amortization: 5_000 }), 125_000);
+
+// Display floors: never shows a threshold the number missed (QA #10). Exact values survive float noise.
+assert.deepEqual([1.4992, 1.2499, 0.999, 1.5, 1.25, 1.15, 2.3, 1.1].map(formatDscr), ['1.49', '1.24', '0.99', '1.50', '1.25', '1.15', '2.30', '1.10']);
+for (let i = 0; i <= 1000; i++) assert.equal(floorDscr(i / 100), i / 100);
 
 // MCA: daily x 22, weekly x 4.
 assert.equal(mcaMonthly(500, 'daily'), 11_000);

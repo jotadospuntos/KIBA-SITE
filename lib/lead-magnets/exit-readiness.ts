@@ -108,7 +108,7 @@ export const QUESTIONS: ScoredQuestion[] = [
   }
 ];
 
-/* Unscored; drives priority and a tag (decided: same shape as 09's timeline). */
+/* Unscored and optional; drives priority and a tag (decided: same shape as 09's timeline). */
 export type Timeline = '12mo' | '1-3yr' | '3yr-plus' | 'unsure';
 export const TIMELINE: { value: Timeline; label: string }[] = [
   { value: '12mo', label: 'Within 12 months' },
@@ -127,7 +127,7 @@ export const TIERS: Record<Tier, { name: string; summary: string }> = {
 /* Answers are each question's option index (0 = best). */
 export type ExitAnswers = Record<string, number>;
 
-export function scoreExitReadiness(answers: ExitAnswers, timeline: Timeline) {
+export function scoreExitReadiness(answers: ExitAnswers, timeline?: Timeline) {
   const points = QUESTIONS.map((q) => q.options[answers[q.id]].points);
   const pillars = Object.fromEntries(PILLARS.map((p) => [p.id, 0])) as Record<Pillar, number>;
   QUESTIONS.forEach((q, i) => (pillars[q.pillar] += points[i]));

@@ -3,6 +3,7 @@
  * The 1.25x / 1.5x verdict shows on the free teaser (approved by the human).
  * Checked by: npx tsx scripts/test-deal-stress-test.ts
  */
+import { formatDscr } from '../dscr/calc';
 import { leadMagnetConfig } from './config';
 import { financeDeal, maxPrice, type Deal } from './price-solver';
 
@@ -29,7 +30,7 @@ export function verdictLine(r: ReturnType<typeof stressTest>): string {
   if (r.cashForDebt <= 0) return 'After your salary, there’s no cash left to pay a loan.';
   if (r.dscr === null) return 'With no loan in this structure, there’s no debt to cover.';
   const t = D.targetLenderDSCR.toFixed(2);
-  if (r.verdict === 'pencils') return `After your salary, the business earns about $${r.dscr.toFixed(2)} for every $1 of loan payments. That’s comfortable room.`;
+  if (r.verdict === 'pencils') return `After your salary, the business earns about $${formatDscr(r.dscr)} for every $1 of loan payments. That’s comfortable room.`;
   if (r.verdict === 'tight') return `It covers the payments, but with little room if revenue dips. Lenders commonly look for at least ${t}x.`;
   return `At this price and structure, the cash flow falls short of the ${t}x lenders commonly look for.`;
 }

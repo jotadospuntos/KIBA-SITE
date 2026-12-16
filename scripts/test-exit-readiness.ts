@@ -37,6 +37,10 @@ assert.equal(scoreExitReadiness(withPoints(47), 'unsure').tier, 'close');
 assert.equal(scoreExitReadiness(withPoints(36), 'unsure').tier, 'close');
 assert.equal(scoreExitReadiness(withPoints(35), 'unsure').tier, 'build-value');
 
+// The timeline is optional (QA #11): without it, priority comes from the tier.
+assert.equal(scoreExitReadiness(all(0)).priority, 'warm');
+assert.equal(scoreExitReadiness(all(4)).priority, 'nurture');
+
 // Within 12 months is always hot.
 assert.equal(scoreExitReadiness(all(4), '12mo').priority, 'hot');
 assert.equal(scoreExitReadiness(all(0), '12mo').priority, 'hot');

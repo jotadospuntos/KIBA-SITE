@@ -29,6 +29,8 @@ export type ScoredQuestion = {
   kind: 'single' | 'multi';
   title: string;
   help?: string;
+  /* multi only: the option that can't be combined with the others. */
+  exclusive?: string;
   options: ScoredOption[];
 };
 export type BandOption = { value: string; label: string; midpoint: number };
@@ -91,6 +93,7 @@ export const SCORED: ScoredQuestion[] = [
     pillar: 'credit',
     kind: 'multi',
     title: 'How are your current business debt payments made?',
+    exclusive: 'none',
     options: [
       { value: 'none', label: 'No business debt', points: 10 },
       { value: 'monthly', label: 'Monthly', points: 10 },

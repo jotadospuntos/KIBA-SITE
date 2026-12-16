@@ -83,6 +83,19 @@ assert.equal(r5.pillars.purpose, 20);
 assert.equal(r5.fixes.length, 1);
 assert.equal(run({ useOfFunds: 'shortfall', timing: 'asap', revenueBand: 'lt250k', amountBand: '5m+' }).pillars.purpose, 1);
 
+// QA #1's answers. Timing is worth 13 (decided; the handoff said 8), so Purpose is
+// 9 + 13 - 5 = 17 and the total 70: the penalty IS applied. Its fix is a candidate
+// but ranks behind three answers that lost a larger share of their points.
+const qa = scoreBankReady({
+  timeInBusiness: '5+', profit: 'one', revenueTrend: 'flat', revenueBand: '250k-500k', creditScore: '680-719', payments: ['monthly', 'weekly'],
+  books: 'self', taxReturns: 'yes', financials: 'yes', useOfFunds: 'working-capital', amountBand: '500k-1m', timing: '30-90'
+});
+assert.equal(qa.ratioPenalty, 5);
+assert.deepEqual(qa.pillars, { cashFlow: 17, credit: 15, records: 21, purpose: 17 });
+assert.equal(qa.score, 70);
+assert.ok(!qa.fixes.some((f) => f.startsWith('The amount is large')));
+assert.equal(run({ useOfFunds: 'working-capital', revenueBand: '250k-500k', amountBand: '500k-1m' }).fixes.filter((f) => f.startsWith('The amount is large')).length, 1);
+
 // MCA: weekly or daily sets the flag and makes it hot whatever the tier; the
 // worst payment choice scores; weekly + daily give one fix, not two.
 const m = run({ payments: ['monthly', 'weekly'] });

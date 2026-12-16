@@ -16,7 +16,9 @@ export type { Block, GuideContent, Looking } from './types';
 
 export const MAGNET_ID = 'green-card-acquisition-guide';
 export const TIER = 'guide';
-export const STORAGE_KEY = 'kiba-green-card-guide'; // shared by every language: unlocked once is unlocked everywhere
+/* Per language: someone who unlocks in English and then opens the Spanish page
+   gets the Spanish form, which is what sends lang:es. */
+export const storageKey = (lang: Lang) => `kiba-green-card-guide:${lang}`;
 export const FREE_SECTIONS = 1;
 
 export const GUIDES: Record<Lang, GuideContent> = { en, es };

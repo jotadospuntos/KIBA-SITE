@@ -24,6 +24,7 @@ import SiteFooter from '@/components/SiteFooter/SiteFooter';
 import Reveal from '@/components/Reveal/Reveal';
 import GradientBlob from '@/components/GradientBlob/GradientBlob';
 import DscrCalculator, { type DscrResult } from '@/components/dscr/DscrCalculator';
+import { floorDscr, formatDscr } from '@/lib/dscr/calc';
 import ResultsGate from '@/components/lead-magnets/ResultsGate';
 import { card, eyebrow } from '@/components/lead-magnets/ui';
 import { ASSUMPTIONS, BANDS, NO_EARNINGS, OVER_LEVERAGED, borrowingPower } from '@/lib/lead-magnets/borrowing-power';
@@ -49,7 +50,7 @@ const EXPLAINERS = [
   },
   {
     title: 'Why EBITDA',
-    body: 'EBITDA starts from net income and adds back interest and depreciation, so it shows the cash your operations generate before financing costs and non-cash expenses.'
+    body: 'EBITDA starts from net income and adds back interest, depreciation and amortization, so it shows the cash your operations generate before financing costs and non-cash expenses.'
   },
   {
     title: 'Why the payments',
@@ -81,7 +82,7 @@ function buildReport({ ebitda, annualDebtService }: DscrResult): { bp: ReturnTyp
           items: [
             `EBITDA: ${usd(ebitda)}`,
             `Current annual debt payments: ${usd(annualDebtService)}`,
-            `Your DSCR: ${bp.dscr === null ? 'no existing debt service' : `${bp.dscr.toFixed(2)}x. ${BANDS[bp.tier]}`}`,
+            `Your DSCR: ${bp.dscr === null ? 'no existing debt service' : `${formatDscr(bp.dscr)}x. ${BANDS[bp.tier]}`}`,
             `Most your cash flow could carry each year at the coverage target: ${usd(bp.maxAnnualDS)}`,
             `Room left for new payments: ${bp.availableAnnual > 0 ? `${usd(bp.monthlyCapacity)} a month` : 'none'}`,
             ASSUMPTIONS
@@ -102,9 +103,11 @@ function buildReport({ ebitda, annualDebtService }: DscrResult): { bp: ReturnTyp
 
 export default function DscrCalculatorPage() {
   const { forceMotion } = useMotionPreference();
-  /* The last valid result. Kept when the visitor steps back, so an unlocked
-     report doesn't vanish (and ask for their details again). */
+  /* The last valid result. With no current one (an invalid amount, Start over)
+     the section is hidden, not unmounted, so an unlocked report doesn't ask for
+     their details again and old numbers never show beside new inputs. */
   const [result, setResult] = useState<DscrResult | null>(null);
+  const [current, setCurrent] = useState(false);
   const started = useRef(false);
   const completed = useRef(false);
 
@@ -114,15 +117,19 @@ export default function DscrCalculatorPage() {
   }, []);
 
   function onResult(r: DscrResult | null) {
-    if (!r) return;
-    setResult(r);
-    if (!completed.current) {
-      completed.current = true;
-      track('lm_complete', { magnet_id: MAGNET_ID });
-    }
+    setCurrent(r !== null);
+    if (r) setResult(r);
   }
 
   const built = result && buildReport(result);
+
+  /* Once, when a debt field is left with a DSCR on screen (not per keystroke, when
+     the tier is still changing), or at unlock for a business with no debt. */
+  function complete() {
+    if (completed.current || !built) return;
+    completed.current = true;
+    track('lm_complete', { magnet_id: MAGNET_ID, tier: built.bp.tier });
+  }
 
   return (
     <>
@@ -168,6 +175,9 @@ export default function DscrCalculatorPage() {
               started.current = true;
               track('lm_start', { magnet_id: MAGNET_ID });
             }}
+            onBlurCapture={() => {
+              if (current && built?.bp.dscr != null) complete();
+            }}
           >
             <DscrCalculator
               forceMotion={forceMotion}
@@ -184,7 +194,7 @@ export default function DscrCalculatorPage() {
       </header>
 
       {built && (
-        <section id="borrowing-power" className="scroll-mt-20">
+        <section id="borrowing-power" className="scroll-mt-20" style={current ? undefined : { display: 'none' }}>
           <div className="wrap" style={{ maxWidth: 760 }}>
             <Reveal className="section-head reveal">
               <div className="eyebrow">Borrowing Power</div>
@@ -192,17 +202,18 @@ export default function DscrCalculatorPage() {
               <p>Your DSCR tells a lender how well you cover today&rsquo;s payments. This estimates the new term debt your cash flow may support.</p>
             </Reveal>
             <ResultsGate
+              onUnlock={complete}
               result={{
                 magnetId: MAGNET_ID,
                 tier: built.bp.tier,
-                score: built.bp.dscr === null ? null : Math.round(built.bp.dscr * 100) / 100,
+                score: built.bp.dscr === null ? null : floorDscr(built.bp.dscr),
                 priority: built.bp.priority,
                 flags: built.bp.overLeveraged ? ['over-leveraged'] : [],
                 outputs: {
                   ...result!.inputs,
                   ebitda: result!.ebitda,
                   annual_debt_service: result!.annualDebtService,
-                  dscr: built.bp.dscr === null ? 'none' : built.bp.dscr.toFixed(2),
+                  dscr: built.bp.dscr === null ? 'none' : formatDscr(built.bp.dscr),
                   borrowing_power: built.bp.amount ?? 0,
                   borrowing_power_range: built.bp.range ? `${built.bp.range.low}-${built.bp.range.high}` : 'none',
                   assumptions: ASSUMPTIONS

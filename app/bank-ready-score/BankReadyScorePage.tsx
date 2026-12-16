@@ -36,6 +36,7 @@ const QUESTIONS: Question[] = QUESTION_ORDER.map((id) => {
     kind: 'kind' in q ? q.kind : 'single',
     title: q.title,
     help: q.help,
+    exclusive: 'exclusive' in q ? q.exclusive : undefined,
     options: q.options.map((o) => ({ value: o.value, label: o.label }))
   };
 });
@@ -99,7 +100,7 @@ export default function BankReadyScorePage() {
     >
       {(forceMotion) => {
         if (!answers)
-          return <ToolShell magnetId={MAGNET_ID} label="Bank-Ready Score" questions={QUESTIONS} onComplete={setAnswers} finishLabel="See my score" forceMotion={forceMotion} />;
+          return <ToolShell magnetId={MAGNET_ID} label="Bank-Ready Score" tierOf={(a) => scoreBankReady(a as BankReadyAnswers).tier} questions={QUESTIONS} onComplete={setAnswers} finishLabel="See my score" forceMotion={forceMotion} />;
 
         const a = answers as BankReadyAnswers;
         const r = scoreBankReady(a);

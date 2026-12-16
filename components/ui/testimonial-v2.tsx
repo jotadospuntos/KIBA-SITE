@@ -144,7 +144,7 @@ export const TestimonialsColumn = (props: {
                 whileFocus={animate ? HOVER_LIFT : undefined}
                 className="group w-full max-w-xs cursor-default select-none rounded-3xl bg-white p-8 ring-1 ring-line transition-colors duration-300 [box-shadow:0_30px_60px_-40px_rgba(2,0,98,0.28)] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue/40"
               >
-                <blockquote className="m-0! p-0!">
+                <blockquote lang="en" className="m-0! p-0!">
                   <div className="mb-4 font-serif text-[42px] leading-[0.5] text-blue opacity-30" aria-hidden="true">&ldquo;</div>
                   {/* "\n\n" in a quote is a paragraph break from the original. */}
                   {testimonial.quote.split('\n\n').map((paragraph, i) => (

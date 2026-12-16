@@ -4,7 +4,8 @@
  *
  * SOURCE: "Summary Template.xlsx", the workbook KIBA's advisors fill in.
  *   - EBITDA = SUM(Interest Addback, Depreciation Addback, Net Income)
- *     ('Profile and Summary'!F30). Gross Revenue sits in the same block but is
+ *     ('Profile and Summary'!F30), plus the optional amortization add-back
+ *     (handoff 02; blank = 0, so the workbook's figure is unchanged). Gross Revenue sits in the same block but is
  *     NOT in the sum; the calculator collects it for reference only.
  *   - Annual Debt Service = total monthly payments x 12 ('Business Debt'!O12).
  *   - DSCR = EBITDA / Annual Debt Service ('Profile and Summary'!J17).
@@ -28,6 +29,7 @@ export type EbitdaInput = {
   netIncome: number;
   interest: number;
   depreciation: number;
+  amortization?: number;
 };
 
 export type DebtInput = {
@@ -42,8 +44,8 @@ export type DebtInput = {
   other: { name?: string; monthly: number }[];
 };
 
-export function ebitda({ netIncome, interest, depreciation }: EbitdaInput): number {
-  return netIncome + interest + depreciation;
+export function ebitda({ netIncome, interest, depreciation, amortization = 0 }: EbitdaInput): number {
+  return netIncome + interest + depreciation + amortization;
 }
 
 export function mcaMonthly(payment: number, frequency: McaFrequency): number {
@@ -71,6 +73,11 @@ export function dscr(ebitdaValue: number, annualDebtServiceValue: number): numbe
   if (!(annualDebtServiceValue > 0)) return null;
   return ebitdaValue / annualDebtServiceValue;
 }
+
+/* For display: floored, never rounded up, so 1.4999 can't read "1.50x" beside a
+   verdict that says it missed 1.50. The epsilon only absorbs float noise (1.15 * 100). */
+export const floorDscr = (d: number) => Math.floor(d * 100 + 1e-9) / 100;
+export const formatDscr = (d: number) => floorDscr(d).toFixed(2);
 
 /*
  * Turns what someone typed into a number. Accepts "1,234.50", "$1234.5" and

@@ -274,7 +274,7 @@ export default function StewardshipGuidePage() {
   const [group, setGroup] = useState<string | null>(null);
   useEffect(() => {
     setSavedState(readSaved());
-    /* The same first-touch ref that becomes the ref:<code> tag. */
+    /* The same ref (latest link wins) that becomes the ref:<code> tag. */
     const ref = captureAttribution().ref;
     setGroup((ref && WORKSHOP_GROUPS[ref]) || null);
   }, []);

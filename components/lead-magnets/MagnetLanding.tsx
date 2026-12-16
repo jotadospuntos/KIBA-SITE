@@ -6,7 +6,7 @@
  * image panel), then Michael + the stats, then the tool itself (`children`,
  * at #tool, which the single Start button scrolls to), then testimonials.
  *
- * Fires lm_view and records first-touch attribution (UTMs, ?ref=) on mount.
+ * Fires lm_view and records attribution (UTMs, ?ref=) on mount.
  *
  * Testimonials: the handoff asks for "one testimonial"; the site rule is one
  * treatment on every page, so this uses <TestimonialsSection />.
@@ -63,8 +63,9 @@ export default function MagnetLanding({
   toolIntro?: string;
   /* The line under the tool, before the privacy link. */
   toolNote?: string;
-  /* The magnet's language. The site nav and footer stay English, so `lang` goes
-     on the magnet's own sections rather than on <html>. */
+  /* The magnet's language, on its own sections and (after mount: the root layout
+     is static and shared) on <html>. The nav, footer and client quotes stay
+     English and say so. */
   lang?: Lang;
   /* The tool: ToolShell, then ResultsGate once complete. Receives forceMotion. */
   children: (forceMotion: boolean) => ReactNode;
@@ -77,9 +78,19 @@ export default function MagnetLanding({
     track('lm_view', { magnet_id: magnetId });
   }, [magnetId]);
 
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    return () => {
+      document.documentElement.lang = 'en';
+    };
+  }, [lang]);
+
   return (
     <>
-      <SiteNav />
+      {/* contents: no box, so the sticky nav still sticks to the page. */}
+      <div lang="en" className="contents">
+        <SiteNav />
+      </div>
 
       <header className="hero" lang={lang}>
         <svg className="hero-watermark" viewBox="0 0 152 172" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="#2563eb" d="M76 0 L152 172 H0 Z" /></svg>
@@ -166,7 +177,9 @@ export default function MagnetLanding({
 
       <TestimonialsSection badge={t.testimonialsBadge} heading={t.testimonialsHeading} intro={t.testimonialsIntro} />
 
-      <SiteFooter />
+      <div lang="en" className="contents">
+        <SiteFooter />
+      </div>
     </>
   );
 }

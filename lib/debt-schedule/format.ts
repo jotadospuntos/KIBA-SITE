@@ -29,6 +29,12 @@ export function formatMoneyInput(value: string): string {
     : '';
 }
 
+/* The same for the lead magnets, where most amounts are whole dollars: cents
+   show only when there are some. "80,000", "1,234.50". */
+export function formatDollarInput(value: string): string {
+  return formatMoneyInput(value).replace(/\.00$/, '');
+}
+
 /* The raw text an input starts with when editing a saved number. */
 export function numberToInput(n: number | undefined, money: boolean): string {
   if (n == null || !Number.isFinite(n)) return '';
