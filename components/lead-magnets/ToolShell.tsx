@@ -136,7 +136,7 @@ export default function ToolShell({
               {q.help}
             </p>
           )}
-          {q.kind === 'multi' && <p className="mb-3 text-[13.5px] text-slate">Choose all that apply.</p>}
+          {q.kind === 'multi' && <p className="mb-3 text-[13.5px] text-slate">Select all that apply.</p>}
 
           <div className="mt-4">
             {q.kind === 'custom' ? (

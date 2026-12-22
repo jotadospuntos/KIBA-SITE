@@ -40,7 +40,7 @@ ran against a fake GHL or in mock mode.
 
 | Trigger | What it sends |
 | --- | --- |
-| `lm:bank-ready-score` + `tier:build-first` | The course in `content/01-emails.md`. **Needed before launch**: the page says the next steps are on their way by email. |
+| `lm:bank-ready-score` + `tier:build-first` | The course in `content/01-emails.md`. Optional since 2026-12: the page no longer promises email; it asks for a call + documents. Must not contain the completed report. |
 | `lm:sba-roadmap` | "SBA in 5 Days", `content/04-emails.md` |
 | `lm:exit-readiness` | Six monthly emails, `content/10-emails.md` |
 | `lm:buyers-checklist`, skipping contacts with `lm:buyers-kit` | Buyer's checklist follow-up |

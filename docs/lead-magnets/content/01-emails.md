@@ -4,8 +4,10 @@
 `lm:bank-ready-score` (all tiers get email 1; emails 2–6 can go to every tier, or only to
 `tier:build-first` and `tier:almost-there`, which is your call). Suggested spacing: day 0, 3, 10, 20, 40, 85.
 
-`/bank-ready-score` currently tells `build-first` visitors "your next steps are on their way by
-email", so **at least email 1 needs to be live before the page launches**.
+Since the 2026-12 client feedback the page no longer promises anything by email: it shows the score
+and pillars, then asks everyone to book a discovery call and send documents; the completed summary
+is sent by the team afterwards (the PDF link is in the GHL note). So the course is optional for
+launch, and **no email may contain or promise the completed report**.
 
 Plain text, from Michael. `{{contact.first_name}}` is GHL's merge field. No rates, thresholds or
 promises in any of them, by design.
@@ -18,15 +20,16 @@ promises in any of them, by design.
 
 Hi {{contact.first_name}},
 
-Thanks for taking the Bank-Ready Score. Your full report is in the PDF you downloaded. If you
-didn't grab it, you can retake the score any time at kibadvisors.com/bank-ready-score.
+Thanks for taking the Bank-Ready Score. Your completed summary, with your top fixes and the
+financing paths that fit, comes after a short discovery call and a look at your documents. If you
+haven't booked yet, you can pick a time here: [booking link]
 
 A quick word on what the tiers mean:
 
 - Bank-ready: your answers line up with what bank and SBA lenders usually look for. The work now is
   matching your request to the right lender.
-- Almost there: one or two fixes could change the terms you're offered. Your report lists the ones
-  that matter most.
+- Almost there: one or two fixes could change the terms you're offered. Your completed summary
+  will list the ones that matter most.
 - Build first: borrowing right now would likely cost you more than it should. That's not a no. It's
   a "not yet", and the next few emails are about closing that gap.
 
@@ -144,7 +147,7 @@ Michael
 Hi {{contact.first_name}},
 
 It's been about three months since you took the Bank-Ready Score. If you've been working on the
-fixes in your report, now is a good time to take it again and see what's moved:
+fixes we went over, now is a good time to take it again and see what's moved:
 kibadvisors.com/bank-ready-score
 
 If you're ready to talk about financing, or just want a second opinion on where you stand, you can

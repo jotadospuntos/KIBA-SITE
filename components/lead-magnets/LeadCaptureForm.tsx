@@ -26,6 +26,7 @@ export default function LeadCaptureForm({
   phoneHint,
   before,
   lang = 'en',
+  answers,
   onSuccess
 }: {
   result: LeadResult;
@@ -34,6 +35,8 @@ export default function LeadCaptureForm({
   /* Extra questions above the fields; the parent folds their answers into `result`. */
   before?: ReactNode;
   lang?: Lang;
+  /* Raw tool answers, for magnets the server re-scores (Bank-Ready). */
+  answers?: unknown;
   onSuccess: (lead: Lead) => void;
 }) {
   const [firstName, setFirstName] = useState('');
@@ -73,7 +76,7 @@ export default function LeadCaptureForm({
       const res = await fetch('/api/lead-magnets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lead: parsed.data, turnstileToken: token ?? '' })
+        body: JSON.stringify({ lead: parsed.data, turnstileToken: token ?? '', answers })
       });
       if (!res.ok) {
         const json = (await res.json().catch(() => ({}))) as { message?: string };

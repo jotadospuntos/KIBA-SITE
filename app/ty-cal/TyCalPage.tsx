@@ -20,6 +20,8 @@ import Reveal from '@/components/Reveal/Reveal';
 import GradientBlob from '@/components/GradientBlob/GradientBlob';
 import { TestimonialsSection } from '@/components/ui/testimonial-v2';
 import { useMotionPreference } from '@/lib/useMotionPreference';
+import { useEffect } from 'react';
+import { trackCallBooked } from '@/lib/lead-magnets/track';
 
 const SplitText = dynamic(() => import('@/components/SplitText/SplitText'), { ssr: true });
 
@@ -40,6 +42,7 @@ const NEXT_STEPS = [
 
 export default function TyCalPage() {
   const { forceMotion } = useMotionPreference();
+  useEffect(trackCallBooked, []); // a lead-magnet booking, if one led here
 
   return (
     <>

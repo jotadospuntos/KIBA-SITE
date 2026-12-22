@@ -2,7 +2,9 @@
 
 Read this instead of re-discovering. Built on branch `lead-magnets`. The demo page that once used every
 piece is gone; **copy `/bank-ready-score`** (`app/bank-ready-score/BankReadyScorePage.tsx`, with the
-scoring as pure data in `lib/lead-magnets/bank-ready-score.ts`) for a new magnet.
+scoring as pure data in `lib/lead-magnets/bank-ready-score.ts`) for a new magnet, but note it no
+longer unlocks a report (call + documents first, see CLAUDE.md): for an unlock-on-submit magnet,
+copy the gate from `/exit-readiness` (`ResultsGate`).
 
 **Built:** 01 `bank-ready-score` on MagnetLanding + ToolShell. Tiers `bank-ready | almost-there |
 build-first`, flag `mca`; the note carries every answer's label, each pillar and the uncapped tier.
@@ -147,13 +149,17 @@ LinkedIn tag. Who fires each event:
 - `lm_view`: MagnetLanding
 - `lm_start`: the first answer
 - `lm_step_complete` (with `step`) and `lm_complete` (with the computed tier, via the required `tierOf` prop): ToolShell
-- `lm_gate_view` and `lm_pdf_download`: ResultsGate
+- `lm_gate_view` and `lm_pdf_download`: ResultsGate (Bank-Ready's own gate fires `lm_gate_view` too)
 - `lm_lead_submit`: LeadCaptureForm
-- `lm_booking_click`: ThankYouPanel
+- `lm_booking_click`: ThankYouPanel (and Bank-Ready's sample)
+- `lm_sample_view`: Bank-Ready's sample summary, once it is 40% on screen
+- `lm_call_booked`: `/ty-cal`, if a `lm_booking_click` in the last 24h left its marker
+  (localStorage). Sent to Meta as the standard **`Schedule`** event. Only works if the calendar's
+  post-booking redirect in GHL is `/ty-cal`.
 
 All of them carry `magnet_id` and `tier` (`none` before there's a result). `lm_lead_submit` is
 also sent to Meta as the standard **`Lead`** event. **One manual step for a human:** mark
-`lm_lead_submit` as a key event in GA4 (Admin → Events).
+`lm_lead_submit` (and `lm_call_booked`) as key events in GA4 (Admin → Events).
 
 ## Rules a magnet must follow (from CLAUDE.md, applied here)
 

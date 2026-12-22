@@ -8,7 +8,8 @@
  * (revenue and amount bands) that only adjust Purpose.
  */
 
-import type { Priority } from './lead';
+import { getProgram } from '@/app/capital-solutions/solutions-data';
+import type { Priority, Report } from './lead';
 
 export const MAGNET_ID = 'bank-ready-score';
 
@@ -137,7 +138,7 @@ export const SCORED: ScoredQuestion[] = [
   {
     id: 'useOfFunds',
     pillar: 'purpose',
-    kind: 'single',
+    kind: 'multi',
     title: 'What is the money for?',
     options: [
       { value: 'acquisition', label: 'Buying a business', points: 12 },
@@ -229,6 +230,16 @@ export const PATHS: Record<string, string[]> = {
 
 export const PAYMENT_RELIEF_HREF = '/payment-relief-check';
 
+/* The SAMPLE summary's business on /bank-ready-score: about $1.2M revenue
+   ($1M–$1.5M, decided so smaller owners aren't put off). Illustrative, not a
+   client. Scored by the real engine so it can't drift; the test pins it. */
+export const SAMPLE_ANSWERS: Record<string, string | string[]> = {
+  timeInBusiness: '5+', profit: 'one', revenueTrend: 'flat', revenueBand: '1m-3m',
+  creditScore: '680-719', payments: ['monthly'],
+  books: 'self', taxReturns: 'yes', financials: 'no',
+  useOfFunds: ['equipment', 'working-capital'], amountBand: '250k-500k', timing: '90+'
+};
+
 export type BankReadyAnswers = Record<string, string | string[]>;
 
 export type BankReadyResult = {
@@ -299,6 +310,96 @@ export function scoreBankReady(answers: BankReadyAnswers): BankReadyResult {
     priority: tier === 'bank-ready' || flagMca ? 'hot' : tier === 'almost-there' ? 'warm' : 'nurture',
     ratioPenalty,
     fixes,
-    paths: PATHS[answers.useOfFunds as string] ?? []
+    paths: pathsFor(answers.useOfFunds)
+  };
+}
+
+/* Every selected use's paths, once each, in option order. */
+function pathsFor(uses: string | string[] | undefined): string[] {
+  const picked = Array.isArray(uses) ? uses : uses ? [uses] : [];
+  const q = SCORED.find((s) => s.id === 'useOfFunds')!;
+  return [...new Set(q.options.filter((o) => picked.includes(o.value)).flatMap((o) => PATHS[o.value] ?? []))];
+}
+
+const question = (id: string) => SCORED.find((s) => s.id === id) ?? BANDS.find((b) => b.id === id)!;
+const isMulti = (id: string) => SCORED.some((s) => s.id === id && s.kind === 'multi');
+
+/* Answers from the browser, checked against the question data (the server's
+   trust boundary). Null if anything is missing, unknown or doubled. */
+export function parseAnswers(raw: unknown): BankReadyAnswers | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const out: BankReadyAnswers = {};
+  for (const id of QUESTION_ORDER) {
+    const q = question(id);
+    const allowed = new Set(q.options.map((o) => o.value));
+    const v = (raw as Record<string, unknown>)[id];
+    if (isMulti(id)) {
+      if (!Array.isArray(v) || !v.length || new Set(v).size !== v.length || !v.every((x) => typeof x === 'string' && allowed.has(x))) return null;
+      const exclusive = 'exclusive' in q ? q.exclusive : undefined;
+      if (exclusive && v.includes(exclusive) && v.length > 1) return null;
+      out[id] = v as string[];
+    } else {
+      if (typeof v !== 'string' || !allowed.has(v)) return null;
+      out[id] = v;
+    }
+  }
+  return out;
+}
+
+/* Compact, URL-safe form for the staff report link: values in QUESTION_ORDER,
+   joined by '.', a multi answer's picks by '~' (no option value has either). */
+export const encodeAnswers = (a: BankReadyAnswers) =>
+  QUESTION_ORDER.map((id) => (Array.isArray(a[id]) ? (a[id] as string[]).join('~') : a[id])).join('.');
+export function decodeAnswers(code: string): BankReadyAnswers | null {
+  const parts = code.split('.');
+  if (parts.length !== QUESTION_ORDER.length) return null;
+  return parseAnswers(Object.fromEntries(QUESTION_ORDER.map((id, i) => [id, isMulti(id) ? parts[i].split('~') : parts[i]])));
+}
+
+export const answerLabel = (id: string, value: string | string[]) => {
+  const vals = Array.isArray(value) ? value : [value];
+  return question(id).options.filter((o) => vals.includes(o.value)).map((o) => o.label).join(', ');
+};
+
+/* The GHL note's "Results" (lib/lead-magnets/ghl.ts): every answer as labels,
+   the pillars, and the completed summary's fixes and paths, so staff can read
+   the whole report on the contact. */
+export function bankReadyOutputs(a: BankReadyAnswers, r: BankReadyResult): Record<string, string | number> {
+  const outputs: Record<string, string | number> = { score: r.score, uncappedTier: r.uncappedTier, amountVsRevenuePenalty: r.ratioPenalty };
+  for (const p of PILLARS) outputs[`pillar_${p.id}`] = r.pillars[p.id];
+  for (const id of QUESTION_ORDER) outputs[id] = answerLabel(id, a[id]);
+  r.fixes.forEach((f, i) => (outputs[`fix_${i + 1}`] = f));
+  outputs.paths = r.paths.map((s) => getProgram(s)?.name ?? s).join(', ');
+  return outputs;
+}
+
+export const MCA_COPY =
+  'Daily or weekly payments usually mean short-term, high-cost funding. Before adding anything, it’s worth seeing whether longer-term financing could ease the squeeze on cash flow.';
+export const pathsIntro = (tier: Tier) =>
+  tier === 'build-first'
+    ? 'Once the fixes above are in place, these are the paths that usually fit a request like yours.'
+    : 'Based on what the money is for, these are the paths that likely fit.';
+
+/* The completed Bank-Ready Summary. NOT shown to the visitor (decided: it is
+   sent after the discovery call and documents); staff open it as a PDF from
+   the signed link in the GHL note (/api/lead-magnets/report). */
+export function buildBankReadyReport(a: BankReadyAnswers): Report {
+  const r = scoreBankReady(a);
+  const tier = TIERS[r.tier];
+  return {
+    magnetName: 'The Bank-Ready Score',
+    headline: `${tier.name}: ${r.score} / 100`,
+    summary: tier.summary,
+    sections: [
+      { heading: 'Your score by pillar', bars: PILLARS.map((p) => ({ label: p.label, value: r.pillars[p.id], max: PILLAR_MAX })) },
+      ...(r.fixes.length ? [{ heading: 'Your top fixes', items: r.fixes }] : []),
+      ...(r.flagMca ? [{ heading: 'About your payment schedule', body: MCA_COPY }] : []),
+      {
+        heading: 'Paths that likely fit',
+        body: pathsIntro(r.tier),
+        items: r.paths.map((s) => getProgram(s)).filter((p) => p !== undefined).map((p) => `${p.name}: kibadvisors.com/capital-solutions/${p.slug}`)
+      },
+      { heading: 'Your next step', body: 'Prepared after your discovery call and a review of your documents. Your advisor will walk you through these fixes and the paths above, and which one to start with.' }
+    ]
   };
 }
