@@ -78,6 +78,9 @@ assert.equal(leadSchema.safeParse({ ...good, priority: 'urgent' }).success, fals
 assert.equal(leadSchema.safeParse({ ...good, email: 'nope' }).success, false);
 assert.equal(leadSchema.safeParse({ ...good, phone: '555' }).success, false);
 assert.equal(leadSchema.safeParse({ ...good, phone: '' }).success, true);
+// The phone is required on the payment relief check only.
+assert.equal(leadSchema.safeParse({ ...good, magnetId: 'payment-relief-check', phone: '' }).success, false);
+assert.equal(leadSchema.safeParse({ ...good, magnetId: 'payment-relief-check' }).success, true);
 assert.equal(leadSchema.safeParse({ ...good, outputs: Object.fromEntries(Array.from({ length: 61 }, (_, i) => [`k${i}`, i])) }).success, false);
 assert.equal(toSlug('  RivenWay Partners!! '), 'rivenway-partners');
 assert.equal(toSlug('---'), '');

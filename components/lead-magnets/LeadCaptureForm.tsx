@@ -1,7 +1,8 @@
 'use client';
 
 /*
- * LeadCaptureForm — first name + email (required), phone (optional) and, only
+ * LeadCaptureForm — first name + email (required), phone (optional, or
+ * required for magnets in PHONE_REQUIRED) and, only
  * once a phone is typed, an SMS consent box: unchecked, never required.
  * Hidden data (magnet id, tier, score, outputs, UTMs, referrer, landing page,
  * ?ref=) rides along from props and lib/lead-magnets/track.ts; the server adds
@@ -11,7 +12,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import Turnstile from '@/components/debt-schedule/Turnstile';
 import type { TurnstileHandle } from '@/components/debt-schedule/Turnstile';
-import { leadSchema } from '@/lib/lead-magnets/lead';
+import { PHONE_REQUIRED, leadSchema } from '@/lib/lead-magnets/lead';
 import type { Lead } from '@/lib/lead-magnets/lead';
 import { captureAttribution, track } from '@/lib/lead-magnets/track';
 import { UI, type Lang } from '@/lib/lead-magnets/i18n';
@@ -45,6 +46,7 @@ export default function LeadCaptureForm({
   const [token, setToken] = useState<string | null>(null);
   const turnstile = useRef<TurnstileHandle | null>(null);
   const t = UI[lang];
+  const phoneRequired = PHONE_REQUIRED.has(result.magnetId);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -116,10 +118,10 @@ export default function LeadCaptureForm({
 
       <div>
         <label htmlFor="lm-phone" className="mb-1 block font-sans text-[14px] font-semibold text-ink">
-          {t.phone} <span className="font-normal text-slate">{t.optional}</span>
+          {t.phone} {!phoneRequired && <span className="font-normal text-slate">{t.optional}</span>}
         </label>
         <p className="mb-1.5 text-[13.5px] text-slate">{phoneHint ?? t.phoneHint}</p>
-        <input id="lm-phone" type="tel" autoComplete="tel" className={inputClass} value={phone} onChange={(e) => setPhone(e.target.value)} {...field('phone')} />
+        <input id="lm-phone" type="tel" autoComplete="tel" aria-required={phoneRequired || undefined} className={inputClass} value={phone} onChange={(e) => setPhone(e.target.value)} {...field('phone')} />
         {err('phone')}
       </div>
 
