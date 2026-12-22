@@ -817,8 +817,19 @@ Math in `lib/lead-magnets/payment-relief.ts` (checked by `npx tsx scripts/test-p
 constants in `leadMagnetConfig.paymentRelief`. **Decided by the human:** daily x22 / weekly x4 (the
 site's MCA figures, not the handoff's 21.67/4.33); the 10% / 20% severity bands show on the free
 teaser; light inline debt rows (not the debt-schedule dialog) and a link to `/debt-schedule` instead
-of producing its PDF; 11% / 10 yr stays CONFIRM. Tier = severity (tag `severity:critical`), always
+of producing its PDF. Tier = severity (tag `severity:critical`), always
 `priority:hot` + `flag:mca`. The caveat (`CAVEAT`) must stay with every comparison, web and PDF.
+**Reworked 2026-12-17/22 (Michael's answers):** the refinance is illustrated as a monthly range over
+**3 to 7 years**; **rates are never shown** (decided: no promises). `paymentRelief.rateLow/High`
+(10% / 20%) only set the range's ends, and the test asserts `ASSUMPTIONS` has no %. Not an SBA
+term, since SBA 7(a) can't refinance an active MCA. **No annual-savings figure** (it overstated savings: MCAs end in months); the
+relief always comes with `TRADE_OFF` and the total repaid. **The phone is required on this magnet
+only** (`PHONE_REQUIRED` in `lead.ts`; the copy promises Ariel calls within 15 minutes in office
+hours). Added questions: years in business (under 2 = `flag:under-2-years` and honest "not yet" copy;
+priority stays hot, decided), last year's revenue, profit on the last tax return, a credit-score
+**range** (these three go to the GHL note only) and "already reduced?" (`flag:payments-reduced`). Public copy says we refinance or
+help find the money to pay MCAs off; **never mention negotiating balances in public copy** (decided).
+The result copy in `payment-relief.ts` is REVIEW for Michael.
 
 ## `/admin` + the database (steps 1–2 of 4 built)
 

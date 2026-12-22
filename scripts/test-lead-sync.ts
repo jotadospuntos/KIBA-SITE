@@ -78,7 +78,7 @@ const priorities = () => tags.filter((t) => t.startsWith('priority:'));
   assert.deepEqual(leadFieldValues(lead({}), at), { ...base, bank_ready_score: 70 });
   assert.equal(leadFieldValues(lead({ magnetId: 'sba-roadmap', score: null }), at).lm_last_score, 'none');
   assert.equal(leadFieldValues(lead({ magnetId: 'deal-stress-test', outputs: { healthyPrice: 'none' } }), at).deal_healthy_price, 0);
-  assert.equal(leadFieldValues(lead({ magnetId: 'payment-relief-check', outputs: { totalMonthly: '<b>' } }), at).payment_relief_total_monthly, 0);
+  assert.equal(leadFieldValues(lead({ magnetId: 'payment-relief-check', phone: '(251) 210-8445', outputs: { totalMonthly: '<b>' } }), at).payment_relief_total_monthly, 0);
   const seller = leadFieldValues(lead({ magnetId: 'seller-financeability', score: null, outputs: { priceLow: 1, priceHigh: 2 } }), at);
   assert.deepEqual([seller.seller_price_low, seller.seller_price_high], [1, 2]);
   const dscr = leadFieldValues(lead({ magnetId: 'dscr-borrowing-power', score: 1.42, outputs: { borrowing_power: 250000 } }), at);
@@ -88,7 +88,8 @@ const priorities = () => tags.filter((t) => t.startsWith('priority:'));
 
   // The spec's tag names (QA #6).
   const t = (over: Partial<Lead>) => leadTags(lead(over));
-  assert.ok(t({ magnetId: 'payment-relief-check', tier: 'critical', flags: ['mca'] }).includes('severity:critical'));
+  const relief = t({ magnetId: 'payment-relief-check', tier: 'critical', flags: ['mca', 'under-2-years'], phone: '(251) 210-8445' });
+  assert.ok(relief.includes('severity:critical') && relief.includes('flag:under-2-years'));
   assert.ok(t({ magnetId: 'deal-stress-test', tier: 'no-cashflow' }).includes('verdict:no-cashflow'));
   assert.deepEqual(t({ magnetId: 'seller-financeability', tier: 'above', flags: ['timeline-1-3yr', 'declining'] }), ['lm:seller-financeability', 'verdict:above', 'priority:warm', 'timeline:1-3yr', 'flag:declining']);
   console.log('lead sync: all checks passed');

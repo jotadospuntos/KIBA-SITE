@@ -14,8 +14,7 @@ export const leadMagnetConfig = {
     sbaTermRate: 0.105, // CONFIRM with Michael — representative 10-yr rate for estimates
     sbaTermYears: 10, // CONFIRM
     realEstateRate: 0.095, // CONFIRM
-    realEstateYears: 25, // CONFIRM
-    consolidationRate: 0.11 // CONFIRM — illustrative rate for the MCA comparison
+    realEstateYears: 25 // CONFIRM
   },
   dscr: {
     /* /dscr-calculator deliberately shows NO thresholds (decided by the
@@ -39,7 +38,18 @@ export const leadMagnetConfig = {
     /* Share of monthly revenue going to these payments. Shown on the free
        teaser (approved by the human); CONFIRM the cut-offs with Michael. */
     heavyPct: 0.1,
-    criticalPct: 0.2
+    criticalPct: 0.2,
+    /* The refinance illustration (03), decided by Michael: 3-7 year terms,
+       rates 10-20%+ depending on the business. The RATES ARE NEVER SHOWN (no
+       promises); they only set the range's ends: lowest rate over the longest
+       term, highest rate over the shortest. NOT an SBA term: SBA 7(a) can't
+       refinance an active MCA. */
+    rateLow: 0.1,
+    rateHigh: 0.2,
+    termYearsMin: 3,
+    termYearsMax: 7,
+    /* Michael: under 2 years in business, refinancing usually isn't possible. */
+    minYearsInBusiness: 2
   },
   sellerCTA: 'michael-call' as 'michael-call' | 'partner-broker', // decided 2026-12-08: michael-call (handoffs 09, 10)
   /* Michael's personal GHL calendar (the homepage's). CONFIRM: the round-robin

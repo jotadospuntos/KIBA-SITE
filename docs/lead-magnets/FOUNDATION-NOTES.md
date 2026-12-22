@@ -55,7 +55,8 @@ visitors saw a blank section (reproduced on 04; 07 and 08 use the same wrapper).
 
 **Built:** 03 `payment-relief-check` on MagnetLanding + ToolShell (two `custom` questions:
 revenue, then repeatable debt rows). Tiers `manageable | heavy | critical` (the severity), always
-`priority:hot`, flag `mca`. Note carries each debt row as `debt_<n>`. Shared components gained
+`priority:hot`, flag `mca` (+ `under-2-years`, `payments-reduced` from two questions added 2026-12-17).
+**Phone is required on 03 only** (`PHONE_REQUIRED` in `lead.ts`; Ariel calls within 15 minutes). Note carries each debt row as `debt_<n>`. Shared components gained
 optional label props for it: ResultsGate `unlockLabel` / `phoneHint`, ThankYouPanel `bookLabel`.
 
 **Shipped so far:** 02 `dscr-borrowing-power`, built INTO the existing `/dscr-calculator` page (no
@@ -107,7 +108,7 @@ Helvetica only encodes WinAnsi: other characters are swapped (≈ → ~) or beco
   - `priority:hot|warm|nurture`, **exactly one per contact**: the highest any submission earned. `syncLead`
     reads the contact's tags first and removes the others.
   - `lang:en|es` (07), `timeline:12mo|1-3yr|curious` (09), `timeline:12mo|1-3yr|3yr-plus|unsure` (10)
-  - `flag:mca` (01, 03), `flag:over-leveraged` (02), `flag:apply-0-3mo|3-6mo|6mo-plus` (04),
+  - `flag:mca` (01, 03), `flag:under-2-years` and `flag:payments-reduced` (03), `flag:over-leveraged` (02), `flag:apply-0-3mo|3-6mo|6mo-plus` (04),
     `flag:financing-0-3mo|later|no` (05), `flag:looking-specific|searching|learning` (07),
     `flag:stage-searching|evaluating|under-loi` (08), `flag:declining`, `flag:handoff-broker` (09, 10)
   - `ref:<code>` from `?ref=`, and `sms:consented` when a phone was given with consent

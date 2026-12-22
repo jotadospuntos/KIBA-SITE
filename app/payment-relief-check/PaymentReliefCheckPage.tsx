@@ -19,12 +19,22 @@ import type { Report } from '@/lib/lead-magnets/lead';
 import { TESTIMONIALS } from '@/lib/testimonials';
 import {
   ASSUMPTIONS,
+  AVOID,
+  BRING,
+  CALL_STEPS,
   CAVEAT,
   DEBT_TYPES,
   FREQUENCIES,
+  HOW_WE_HELP,
   MAGNET_ID,
   NO_SAVINGS,
+  PAYMENTS_REDUCED,
   SEVERITY,
+  TRADE_OFF,
+  UNDER_MIN_YEARS,
+  CREDIT,
+  PROFIT,
+  YEARS,
   paymentRelief,
   toMonthly,
   type DebtRow,
@@ -154,6 +164,49 @@ const QUESTIONS: Question[] = [
     help: 'Include each merchant cash advance and short-term loan with a daily, weekly or monthly payment. This happens to good businesses. Seeing it all in one place is the first step.',
     render: (value, setValue) => <DebtRows value={value} setValue={setValue} />,
     isValid: (v) => Array.isArray(v) && v.length > 0 && (v as RowInput[]).every(rowValid)
+  },
+  {
+    id: 'years',
+    kind: 'single',
+    title: 'How long has the business been operating?',
+    options: YEARS.map((y) => ({ value: y.value, label: y.label }))
+  },
+  {
+    id: 'annualRevenue',
+    kind: 'custom',
+    title: 'What was the business’s total revenue last year?',
+    help: 'Your total sales for the last full year, before expenses. A round number is fine.',
+    render: (value, setValue) => (
+      <div className="max-w-sm">
+        <label htmlFor="pr-annual" className={label}>Last year’s revenue</label>
+        <MoneyInput id="pr-annual" value={(value as string) ?? ''} onChange={setValue} />
+      </div>
+    ),
+    isValid: (v) => amount(v) > 0
+  },
+  {
+    id: 'profit',
+    kind: 'single',
+    title: 'Did your most recent business tax return show a profit?',
+    options: PROFIT
+  },
+  {
+    id: 'credit',
+    kind: 'single',
+    title: 'About what is your personal credit score?',
+    help: 'Your best estimate is fine. Nothing here checks your credit.',
+    options: CREDIT
+  },
+  {
+    // REVIEW for Michael: his question was "Have you reduced payments?"
+    id: 'reduced',
+    kind: 'single',
+    title: 'Have any of these payments already been reduced?',
+    help: 'For example, a funder agreed to lower your daily or weekly payment.',
+    options: [
+      { value: 'yes', label: 'Yes' },
+      { value: 'no', label: 'No' }
+    ]
   }
 ];
 
@@ -201,7 +254,7 @@ export default function PaymentReliefCheckPage() {
       heroImage="/img/hero/receipts-calculator-desk.webp"
       heroImageAlt="Receipts and a calculator on a desk"
       toolHeading="What are your payments really costing you each month?"
-      toolIntro="Two quick steps. Nothing here checks your credit."
+      toolIntro="A few quick questions. Nothing here checks your credit."
     >
       {(forceMotion) => {
         if (!answers)
@@ -213,27 +266,47 @@ export default function PaymentReliefCheckPage() {
         const rowLine = (d: DebtRow, i: number) =>
           `${d.name || `Payment ${i + 1}`} (${typeLabel(d.type)}): ${usd(d.payment)} ${freqLabel(d.frequency)} = ${usd(toMonthly(d.payment, d.frequency))}/month, ${usd(d.balance)} remaining`;
 
-        const comparison = r.hasSavings
-          ? `With a longer-term structure, the same ${usd(r.totalBalance)} balance could look like about ${usd(r.illustrativeMonthly)}/month — roughly ${usd(r.monthlyDifference)} less each month, or ${usd(r.annualDifference)} a year.`
-          : `${NO_SAVINGS} Spread over a longer term, the same balance would be about ${usd(r.illustrativeMonthly)}/month.`;
+        const under = answers.years === 'under-2';
+        const reduced = answers.reduced === 'yes';
+        const months = (m: number) => (m < 1 ? 'under a month' : `about ${Math.round(m)} month${Math.round(m) === 1 ? '' : 's'}`);
+        const cents = Math.round(r.pctOfRevenue * 100);
+        const dollar =
+          r.leftAfterPayments > 0
+            ? `Out of every $1 the business brings in, ${cents}¢ goes to these payments before payroll, rent or inventory. That leaves ${usd(r.leftAfterPayments)} of your monthly revenue for everything else.`
+            : `These payments add up to more than your monthly revenue: ${cents}¢ for every $1 that comes in.`;
+        const rankedLines = r.ranked.map(
+          (d) =>
+            `${d.name || `Payment ${d.index + 1}`}: ${usd(d.monthly)}/month, ${pct(d.monthly / r.totalMonthly)} of the total` +
+            (d.balance > 0 ? `, paid off in ${months(d.monthsLeft)} at this pace` : '')
+        );
+        const comparison = r.hasRelief
+          ? `Refinanced over a longer term, the same ${usd(r.totalBalance)} balance could look like ${usd(r.refiLow)} to ${usd(r.refiHigh)} a month: about ${usd(r.reliefLow)} to ${usd(r.reliefHigh)} less going out every month.`
+          : `${NO_SAVINGS} Refinanced over a longer term, the same balance would be about ${usd(r.refiLow)} to ${usd(r.refiHigh)} a month.`;
+        const tradeOff = `${TRADE_OFF} Over the full term you'd repay about ${usd(r.totalRepaidLow)} to ${usd(r.totalRepaidHigh)}, against the ${usd(r.totalBalance)} you have left now, which at today's pace is paid off in ${months(r.payoffMonths)}.`;
+        const howWeHelp = [under ? UNDER_MIN_YEARS : HOW_WE_HELP, ...(reduced ? [PAYMENTS_REDUCED] : [])].join(' ');
 
         const report: Report = {
           magnetName: 'The Payment Relief Check',
           headline: `${usd(r.totalMonthly)}/month: ${pct(r.pctOfRevenue)} of revenue`,
           summary: `You're sending ${usd(r.totalMonthly)} a month to your current advances and loans, ${pct(r.pctOfRevenue)} of your ${usd(revenue)} monthly revenue. Severity: ${SEVERITY[r.severity]}. ${SEVERITY_COPY[r.severity]}`,
           sections: [
-            { heading: 'Your payments', items: rows.map(rowLine) },
+            { heading: 'Where every dollar goes', body: dollar },
+            { heading: 'Your payments, heaviest first', items: rankedLines },
             {
-              heading: 'Your current structure vs. an illustrative longer-term structure',
+              heading: 'Your current payments vs. an illustrative refinance',
               body: `${comparison} ${ASSUMPTIONS}`,
               items: [
                 `Current: ${usd(r.totalMonthly)}/month`,
-                `Illustrative: ${usd(r.illustrativeMonthly)}/month`,
-                ...(r.hasSavings ? [`Difference: ${usd(r.monthlyDifference)}/month, ${usd(r.annualDifference)}/year`] : [])
+                `Refinanced (illustrative): ${usd(r.refiLow)} to ${usd(r.refiHigh)}/month`,
+                ...(r.hasRelief ? [`Monthly relief: about ${usd(r.reliefLow)} to ${usd(r.reliefHigh)}`] : [])
               ]
             },
+            { heading: 'The trade-off', body: tradeOff },
             { heading: 'Important', body: CAVEAT },
-            { heading: 'Your next step', body: 'Talk to Michael this week. A short call can tell you whether a longer-term structure is realistic for your business.' }
+            { heading: 'How this gets solved', body: howWeHelp },
+            { heading: 'What happens next', items: CALL_STEPS },
+            { heading: 'What to avoid in the meantime', items: AVOID },
+            { heading: 'What to have ready', items: BRING }
           ]
         };
 
@@ -242,21 +315,27 @@ export default function PaymentReliefCheckPage() {
           totalMonthly: Math.round(r.totalMonthly),
           totalBalance: Math.round(r.totalBalance),
           pctOfRevenue: pct(r.pctOfRevenue),
-          illustrativeMonthly: Math.round(r.illustrativeMonthly),
-          monthlyDifference: Math.round(r.monthlyDifference),
-          annualDifference: Math.round(r.annualDifference),
+          refiMonthly: `${usd(r.refiLow)} to ${usd(r.refiHigh)}`,
+          monthlyRelief: `${usd(r.reliefLow)} to ${usd(r.reliefHigh)}`,
+          payoffMonthsAtCurrentPace: Math.round(r.payoffMonths),
+          yearsInBusiness: YEARS.find((y) => y.value === answers.years)?.label ?? '—',
+          paymentsReduced: reduced ? 'Yes' : 'No',
+          annualRevenueLastYear: Math.round(amount(answers.annualRevenue)),
+          profitOnLastTaxReturn: PROFIT.find((o) => o.value === answers.profit)?.label ?? '—',
+          creditScore: CREDIT.find((o) => o.value === answers.credit)?.label ?? '—',
           assumptions: ASSUMPTIONS
         };
         rows.forEach((d, i) => (outputs[`debt_${i + 1}`] = rowLine(d, i)));
 
-        const max = Math.max(r.totalMonthly, r.illustrativeMonthly);
+        const max = Math.max(r.totalMonthly, r.refiHigh);
         const h3 = 'm-0! mb-3! font-heading text-[20px]! font-semibold text-ink';
+        const list = 'm-0 grid gap-2 pl-5 text-[15px] leading-relaxed text-ink';
 
         return (
           <ResultsGate
-            result={{ magnetId: MAGNET_ID, tier: r.severity, score: null, priority: 'hot', flags: ['mca'], outputs }}
+            result={{ magnetId: MAGNET_ID, tier: r.severity, score: null, priority: 'hot', flags: ['mca', ...(under ? ['under-2-years'] : []), ...(reduced ? ['payments-reduced'] : [])], outputs }}
             unlockLabel="Show me my full comparison"
-            phoneHint="Want us to call you today? Add your number."
+            phoneHint="Ariel from our team will call you, usually within 15 minutes during office hours (Mon–Fri, 8:30 AM – 5:00 PM Central), to walk through your options."
             teaser={
               <div className={card}>
                 <div className={eyebrow}>Your monthly cost</div>
@@ -274,16 +353,28 @@ export default function PaymentReliefCheckPage() {
             full={
               <div className="grid gap-7">
                 <div>
+                  <h3 className={h3}>Where every dollar goes</h3>
+                  <p className="m-0 text-[15.5px] leading-relaxed text-ink">{dollar}</p>
+                </div>
+
+                <div>
+                  <h3 className={h3}>Your payments, heaviest first</h3>
+                  <ol className={list}>
+                    {rankedLines.map((l) => <li key={l}>{l}</li>)}
+                  </ol>
+                </div>
+
+                <div>
                   <h3 className={h3}>Your month, side by side</h3>
                   <dl className="m-0 grid gap-4">
                     {[
-                      { label: 'What you pay now', value: r.totalMonthly, tone: 'bg-navy-deep' },
-                      { label: 'Illustrative longer-term structure', value: r.illustrativeMonthly, tone: 'bg-blue' }
+                      { label: 'What you pay now', value: r.totalMonthly, shown: `${usd(r.totalMonthly)}/mo`, tone: 'bg-navy-deep' },
+                      { label: 'Refinanced (illustrative)', value: r.refiHigh, shown: `${usd(r.refiLow)}–${usd(r.refiHigh)}/mo`, tone: 'bg-blue' }
                     ].map((b) => (
                       <div key={b.label}>
                         <div className="flex justify-between gap-4 text-[14.5px]">
                           <dt className="font-semibold text-ink">{b.label}</dt>
-                          <dd className="m-0 font-semibold text-ink tabular-nums">{usd(b.value)}/mo</dd>
+                          <dd className="m-0 font-semibold text-ink tabular-nums">{b.shown}</dd>
                         </div>
                         <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-paper" aria-hidden="true">
                           <div className={`h-full rounded-full ${b.tone}`} style={{ width: `${max ? (b.value / max) * 100 : 0}%` }} />
@@ -291,26 +382,52 @@ export default function PaymentReliefCheckPage() {
                       </div>
                     ))}
                   </dl>
-                  {r.hasSavings ? (
-                    <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                      <div className="rounded-[14px] bg-blue/5 p-4 ring-1 ring-blue/30">
-                        <div className="text-[13px] text-slate">Monthly difference</div>
-                        <div className="font-heading text-[24px] font-semibold text-navy-deep tabular-nums">{usd(r.monthlyDifference)}</div>
-                      </div>
-                      <div className="rounded-[14px] bg-blue/5 p-4 ring-1 ring-blue/30">
-                        <div className="text-[13px] text-slate">Annual difference</div>
-                        <div className="font-heading text-[24px] font-semibold text-navy-deep tabular-nums">{usd(r.annualDifference)}</div>
+                  {r.hasRelief ? (
+                    <div className="mt-5 rounded-[14px] bg-blue/5 p-4 ring-1 ring-blue/30">
+                      <div className="text-[13px] text-slate">Less going out every month</div>
+                      <div className="font-heading text-[24px] font-semibold text-navy-deep tabular-nums">
+                        {usd(r.reliefLow)} to {usd(r.reliefHigh)}
                       </div>
                     </div>
                   ) : (
                     <p className="mt-4 mb-0 text-[15px] font-semibold text-ink">{NO_SAVINGS}</p>
                   )}
                   <p className="mt-3 mb-0 text-[13.5px] text-slate">{ASSUMPTIONS}</p>
+                  <p className="mt-3 mb-0 text-[15px] leading-relaxed text-ink">
+                    <strong>The trade-off.</strong> {tradeOff}
+                  </p>
                 </div>
 
                 <p className="m-0 rounded-[14px] bg-amber-50 p-4 text-[15px] leading-relaxed text-ink ring-1 ring-amber-300" role="note">
                   <strong>{CAVEAT.split('. ')[0]}.</strong> {CAVEAT.split('. ').slice(1).join('. ')}
                 </p>
+
+                <div>
+                  <h3 className={h3}>How this gets solved</h3>
+                  <p className="m-0 text-[15.5px] leading-relaxed text-ink">{howWeHelp}</p>
+                </div>
+
+                <div>
+                  <h3 className={h3}>What happens next</h3>
+                  <ol className={list}>
+                    {CALL_STEPS.map((l) => <li key={l}>{l}</li>)}
+                  </ol>
+                </div>
+
+                <div className="grid gap-7 sm:grid-cols-2">
+                  <div>
+                    <h3 className={h3}>What to avoid in the meantime</h3>
+                    <ul className={list}>
+                      {AVOID.map((l) => <li key={l}>{l}</li>)}
+                    </ul>
+                  </div>
+                  <div>
+                    <h3 className={h3}>What to have ready</h3>
+                    <ul className={list}>
+                      {BRING.map((l) => <li key={l}>{l}</li>)}
+                    </ul>
+                  </div>
+                </div>
 
                 {MCA_QUOTE && (
                   <figure className="m-0 border-l-4 border-blue pl-5">
@@ -327,7 +444,7 @@ export default function PaymentReliefCheckPage() {
             report={report}
             thankYou={{
               bookLabel: 'Talk to Michael this week',
-              note: 'This happens to good businesses, and it’s usually fixable. I don’t sell MCAs. On a short call I’ll tell you honestly whether a longer-term structure is realistic for you.',
+              note: 'This happens to good businesses, and it’s usually fixable. Ariel from my team will call you shortly. I don’t sell MCAs: we’ll tell you honestly whether refinancing or paying them off is realistic for you.',
               secondary: { label: 'Build your full debt schedule', href: '/debt-schedule' }
             }}
           />

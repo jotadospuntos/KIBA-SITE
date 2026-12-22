@@ -34,6 +34,9 @@ export const attributionSchema = z.object({
 });
 export type Attribution = z.infer<typeof attributionSchema>;
 
+/* Magnets whose form requires a phone (decided by the human: 03, Ariel calls). */
+export const PHONE_REQUIRED: ReadonlySet<string> = new Set(['payment-relief-check']);
+
 export const leadSchema = z.object({
   magnetId: slug,
   firstName: z.string().trim().min(1, 'Please enter your first name.').max(60),
@@ -54,6 +57,9 @@ export const leadSchema = z.object({
     .record(z.string().max(60), z.union([z.string().max(500), z.number().finite(), z.boolean()]))
     .refine((o) => Object.keys(o).length <= 60, 'Too many outputs.'),
   attribution: attributionSchema
+}).superRefine((l, ctx) => {
+  if (PHONE_REQUIRED.has(l.magnetId) && !l.phone)
+    ctx.addIssue({ code: 'custom', path: ['phone'], message: 'Please enter your phone number so we can call you.' });
 });
 export type Lead = z.infer<typeof leadSchema>;
 
