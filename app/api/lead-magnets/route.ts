@@ -5,6 +5,9 @@ import { verifyTurnstile } from '@/lib/debt-schedule/turnstile';
 import { saveFailedLead, syncLead } from '@/lib/lead-magnets/ghl';
 import type { Received } from '@/lib/lead-magnets/ghl';
 import { leadSchema, leadTags } from '@/lib/lead-magnets/lead';
+import type { Lead } from '@/lib/lead-magnets/lead';
+import { MAGNET_ID as BANK_READY, bankReadyOutputs, encodeAnswers, parseAnswers, scoreBankReady } from '@/lib/lead-magnets/bank-ready-score';
+import { reportUrl } from '@/lib/lead-magnets/report-link';
 
 /*
  * POST /api/lead-magnets — every magnet's lead capture:
@@ -26,7 +29,7 @@ const fail = (status: number, message: string) => NextResponse.json({ message },
 const errText = (e: unknown) => (e instanceof Error ? `${e.name}: ${e.message}` : 'unknown error');
 
 export async function POST(req: NextRequest) {
-  let body: { lead?: unknown; turnstileToken?: unknown };
+  let body: { lead?: unknown; turnstileToken?: unknown; answers?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -49,7 +52,22 @@ export async function POST(req: NextRequest) {
 
   const parsed = leadSchema.safeParse(body.lead);
   if (!parsed.success) return fail(400, 'Some of the information didn’t pass our checks. Please review and try again.');
-  const lead = { ...parsed.data, smsConsent: parsed.data.phone ? parsed.data.smsConsent : false };
+  let lead: Lead = { ...parsed.data, smsConsent: parsed.data.phone ? parsed.data.smsConsent : false };
+
+  /* Bank-Ready: the score is recomputed from the raw answers, never trusted
+     from the browser, and the completed summary rides along as a staff link. */
+  if (lead.magnetId === BANK_READY) {
+    const answers = parseAnswers(body.answers);
+    if (!answers) return fail(400, 'Some of the information didn’t pass our checks. Please review and try again.');
+    const r = scoreBankReady(answers);
+    const outputs = bankReadyOutputs(answers, r);
+    try {
+      outputs.completedSummaryPdf = reportUrl(encodeAnswers(answers), lead.firstName);
+    } catch (e) {
+      console.error(`[lead-magnets] report link - ${errText(e)}`); // the lead still goes through
+    }
+    lead = { ...lead, tier: r.tier, score: r.score, priority: r.priority, flags: r.flagMca ? ['mca'] : [], outputs };
+  }
   const received: Received = { receivedAt: new Date().toISOString(), lead };
 
   if (mock) {

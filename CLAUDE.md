@@ -803,13 +803,21 @@ stories are three real testimonials from `lib/testimonials.ts`, verbatim** — n
 The shared PDF builder gained `cover`, `signoff: false` and per-section `chapter`, `pageBreak`,
 `callout`, `compare` and `lines` for it (all optional; other magnets' PDFs are unchanged).
 
-**Built: `bank-ready-score` (01)** at `/bank-ready-score`, **noindex and unlinked until launch**.
-Questions, weights, caps, fix copy and program paths are all data in
-`lib/lead-magnets/bank-ready-score.ts`; `npx tsx scripts/test-bank-ready-score.ts` checks every
-tier boundary and cap. **Decided by the human:** timing is worth 13 / 11 / 3 (the handoff's 8 / 7 / 2
-left Purpose at 20 of 25); no business name or industry question; `build-first` results say "next
-steps by email", and the GHL course drafted in `docs/lead-magnets/content/01-emails.md` has to
-exist before launch. The MCA callout links to `/payment-relief-check` (03) (`PAYMENT_RELIEF_HREF`). The hero borrows a photo until a
+**Built: `bank-ready-score` (01)** at `/bank-ready-score`, **noindex and unlinked until launch**
+(launch 2027-01-05, paid Meta/Google traffic). Questions, weights, caps, fix copy and program paths
+are all data in `lib/lead-magnets/bank-ready-score.ts`; `npx tsx scripts/test-bank-ready-score.ts`
+checks every tier boundary and cap. **Decided by the human:** timing is worth 13 / 11 / 3 (the
+handoff's 8 / 7 / 2 left Purpose at 20 of 25); no business name or industry question.
+**Reworked on client feedback (2026-12):** "What is the money for?" is multi-select (lowest pick
+scores, paths are the union). **The completed report is gated behind a call and documents**: no
+on-page report, no PDF download, no blurred preview, no email containing it. After the form the
+visitor sees the score + pillars, three steps, the booking CTA and an interactive **SAMPLE** summary
+(`SAMPLE_ANSWERS`, ~$1.2M revenue, scored by the real engine and labelled illustrative). It does
+NOT use `ResultsGate`. The server re-scores from the raw answers (`parseAnswers`) and puts the
+completed summary in the GHL note: the fixes and paths as text, plus a signed PDF link
+(`/api/lead-magnets/report`, `lib/lead-magnets/report-link.ts`, 180 days, rebuilt on demand, nothing
+stored). Summaries are free: no pricing anywhere. Booked calls are tracked as `lm_call_booked`
+(Meta `Schedule`) on `/ty-cal`, only if the calendar's post-booking redirect goes there. The MCA callout links to `/payment-relief-check` (03) (`PAYMENT_RELIEF_HREF`). The hero borrows a photo until a
 report mockup exists.
 
 **Built: `payment-relief-check` (03)** at `/payment-relief-check`, **noindex and unlinked until launch**.

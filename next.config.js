@@ -8,6 +8,7 @@ const nextConfig = {
   // while working fine locally.
   outputFileTracingIncludes: {
     '/api/debt-schedule': ['./public/templates/business-debt-schedule.pdf'],
+    '/api/lead-magnets/report': ['./public/img/kiba-logo.png', './public/advisors/img/michael-sylkatis.jpg'],
   },
 
   // The migration is done; /v2 is the only legacy file still served.

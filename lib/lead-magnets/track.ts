@@ -20,7 +20,9 @@ export type LmEvent =
   | 'lm_gate_view'
   | 'lm_lead_submit'
   | 'lm_booking_click'
-  | 'lm_pdf_download';
+  | 'lm_pdf_download'
+  | 'lm_sample_view'
+  | 'lm_call_booked';
 
 declare global {
   interface Window {
@@ -34,7 +36,33 @@ export function track(event: LmEvent, params: { magnet_id: string; tier?: string
   const p = { tier: 'none', ...params };
   window.gtag?.('event', event, p);
   if (event === 'lm_lead_submit') window.fbq?.('track', 'Lead', { content_name: p.magnet_id, content_category: p.tier });
+  else if (event === 'lm_call_booked') window.fbq?.('track', 'Schedule', { content_name: p.magnet_id, content_category: p.tier });
   else window.fbq?.('trackCustom', event, p);
+  if (event === 'lm_booking_click') {
+    try {
+      localStorage.setItem(BOOKING_KEY, JSON.stringify({ magnet_id: p.magnet_id, tier: p.tier, at: Date.now() }));
+    } catch {
+      /* storage blocked: the booking just isn't attributed */
+    }
+  }
+}
+
+/*
+ * Booked calls. The calendar opens on GoHighLevel in a new tab, so the page
+ * can't see the booking; GHL's post-booking redirect (/ty-cal) can. A booking
+ * click leaves this marker (localStorage: the new tab shares it), and /ty-cal
+ * calls trackCallBooked(), which fires lm_call_booked (Meta: Schedule) once.
+ * shortcut: only counts if that calendar redirects to /ty-cal, within a day of the click.
+ */
+const BOOKING_KEY = 'kiba-lm-booking-click';
+export function trackCallBooked() {
+  try {
+    const m = JSON.parse(localStorage.getItem(BOOKING_KEY) ?? 'null') as { magnet_id: string; tier: string; at: number } | null;
+    localStorage.removeItem(BOOKING_KEY);
+    if (m && Date.now() - m.at < 86_400_000) track('lm_call_booked', { magnet_id: m.magnet_id, tier: m.tier });
+  } catch {
+    /* nothing to attribute */
+  }
 }
 
 const KEY = 'kiba-lm-attribution';
